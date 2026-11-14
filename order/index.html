@@ -233,6 +233,22 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   background:var(--wa-soft);padding:2px 7px;border-radius:999px;border:1px solid var(--wa-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crow-conv{margin-top:2px}
 .kp-conv{text-align:center;margin:-4px 0 8px;min-height:16px}
+/* ERP prices (shown only when the org turned show_prices on) — sales-unit price first, base-unit price under it */
+.pprice{padding:0 10px;font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.pprice-base,.lprice-base{display:block;font-size:11px;font-weight:600;color:var(--ink-3)}
+.lprice{font-size:13px;font-weight:800;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums}
+.lprice-base{display:inline;margin-inline-start:6px}
+.crow-price{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums}
+.crow-price .tot{color:var(--ink);font-weight:800;white-space:nowrap}
+.crow-price.none{color:var(--ink-4);font-weight:600}
+.vs-pick-price{font-size:14px;font-weight:800;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+.vs-pick-price .base{font-size:12px;font-weight:600;color:var(--ink-3);margin-inline-start:6px}
+.cart-est{margin:12px 14px 0;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.cart-est-row{display:flex;align-items:baseline;gap:8px}
+.cart-est-label{font-size:13px;font-weight:700;color:var(--ink-2)}
+.cart-est-sum{margin-inline-start:auto;font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.cart-est-vat{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.cart-est-note{font-size:11.5px;color:var(--ink-3);margin-top:4px}
 .ltag{font-size:10.5px;font-weight:800;color:var(--amber-ink);background:var(--amber-bg);padding:2px 8px;border-radius:999px;border:1px solid var(--amber-line)}
 /* the list has room for the live page's full-size controls */
 .lcard .pcard-action{flex:none}
@@ -477,6 +493,7 @@ const CAT_COLORS = {
 //   ?demo=ariel      the Ariel Bakery catalog with its real product photos
 //   ?demo=tiles      the same catalog with generated placeholder tiles instead of photos
 //   ?clarify=1       also open with clarification / "מכל סוג" questions pending
+//   ?prices=1        also show made-up ERP prices (Phase 1.5b); add &vat=gross for the VAT-inclusive label
 const Q         = new URLSearchParams(location.search);
 const IMG_BASE  = (Q.get('img') || 'https://noxzdedrjbepwakcdsfh.supabase.co/storage/v1/object/public/product-images').replace(/\/+$/, '');
 const IMG_ORG   = Q.get('org') || '';
@@ -655,6 +672,20 @@ function applyDemoCoverage(percent) {
   (catalog.favorites || []).forEach(f => { if (!keep(f.sku_code)) f.image = null; });
 }
 
+// Offline demo only (?prices=1): deterministic fake prices in the payload shape catalog.js sends.
+function applyDemoPrices(vat) {
+  const hash = code => { let h = 0; for (let i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) % 100003; return h; };
+  (catalog.skus || []).forEach(s => {
+    const h = hash(s.sku_code);
+    if (h % 9 === 0) { delete s.price; return; }
+    const f = Number(s.base_units_per_unit);
+    const base = s.base_unit && f > 0 ? Math.round((1 + (h % 4000) / 100) * 100) / 100 : null;
+    const amount = base ? Math.round(base * f * 100) / 100 : Math.round((4 + (h % 9000) / 100) * 100) / 100;
+    s.price = { amount, unit: s.unit || null, base: base ? { amount: base, unit: s.base_unit } : null, currency: 'ILS' };
+  });
+  catalog.prices = { vat, currency: 'ILS' };
+}
+
 // ── boot ──
 async function init() {
   if (DEMO_ON) {
@@ -674,6 +705,9 @@ async function init() {
     // half-photographed org (the common real case) be looked at, not just imagined.
     const cov = parseInt(Q.get('coverage'), 10);
     if (!isNaN(cov)) applyDemoCoverage(Math.min(100, Math.max(0, cov)));
+    // ?prices=1 → made-up ERP prices in the catalog's shape (Phase 1.5b), so the price display can be looked
+    // at offline. Every 9th product has none ("ללא מחיר"); products with a pack factor get a base price too.
+    if (Q.get('prices') === '1') applyDemoPrices(Q.get('vat') === 'gross' ? 'gross' : 'net');
   } else {
   const token = new URLSearchParams(location.search).get('t');
   if (!token) { fatal('קישור לא תקין — חסר מזהה'); return; }
@@ -779,6 +813,24 @@ function convText(code, q) {
   const n = Math.round(q * f * 1000) / 1000;
   return n.toLocaleString('he-IL') + ' ' + (n === 1 ? s.base_unit : (UNIT_PLURAL[s.base_unit] || s.base_unit)) + ' סה"כ';
 }
+// ERP prices (Phase 1.5b). The catalog carries `price` on a SKU only when the org turned show_prices on and a
+// price applies to this customer: { amount, unit, base: { amount, unit } | null, currency } — amount is per
+// the SALES unit (what the quantity counts), base is per the base unit. catalog.prices.vat says whether the
+// org's prices include VAT. No price → nothing is shown and ordering works exactly as before.
+const VAT_LABEL = { net: 'לפני מע״מ', gross: 'כולל מע״מ' };
+function pricesOn() { return !!(catalog && catalog.prices); }
+function priceOf(code) { const s = findSku(code); return s && s.price && s.price.amount > 0 ? s.price : null; }
+// Hebrew currency format ("48.00 ₪"), in the catalog's currency (ILS unless the ERP says otherwise).
+function money(n) {
+  const cur = (catalog && catalog.prices && catalog.prices.currency) || 'ILS';
+  try { return new Intl.NumberFormat('he-IL', { style: 'currency', currency: cur, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n)); }
+  catch (e) { return Number(n).toFixed(2) + ' ' + cur; }
+}
+function priceText(p) { return money(p.amount) + (p.unit ? ' ל' + p.unit : ''); }
+function basePriceText(p) { return p.base ? money(p.base.amount) + ' ל' + p.base.unit : ''; }
+function lineTotal(code, q) { const p = priceOf(code); return p && q > 0 ? Math.round(p.amount * q * 100) / 100 : null; }
+function vatLabel() { return (catalog && catalog.prices && VAT_LABEL[catalog.prices.vat]) || ''; }
+
 function units() { return Object.values(qty).reduce((a, b) => a + b, 0); }
 function lines() { return Object.entries(qty).filter(([, q]) => q > 0); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1191,8 +1243,10 @@ function listCard(code, name, suggested) {
       ? '<img src="' + esc(imageUrl(code)) + '" alt="" loading="lazy" decoding="async" ' +
         'onload="this.classList.add(\'on\')" onerror="this.remove()">'
       : '') + '</div>';
+  const lp = priceOf(code);
+  const lprice = lp ? '<div class="lprice">' + esc(priceText(lp)) + (lp.base ? '<span class="lprice-base">' + esc(basePriceText(lp)) + '</span>' : '') + '</div>' : '';
   return '<div class="prod lcard' + (q > 0 ? ' has-qty' : '') + '" data-code="' + esc(code) + '">' + thumb +
-    '<div class="linfo"><div class="lname">' + esc(name) + '</div>' +
+    '<div class="linfo"><div class="lname">' + esc(name) + '</div>' + lprice +
       '<div class="lmeta"><span class="lsku">' + esc(displayCode(code)) + '</span>' + tag +
         '<span class="lconv">' + esc(convText(code, q)) + '</span></div></div>' +
     '<div class="pcard-action">' + cardAction(code) + '</div></div>';
@@ -1217,8 +1271,15 @@ function productCard(code, name, suggested) {
       '<span class="pinitial" style="color:' + col.fg + '">' + esc(initial) + '</span>' +
       img + badge + tag + convChip + '<span class="pcode">' + esc(displayCode(code)) + '</span>' +
     '</div>' +
-    '<div class="pname">' + esc(name) + '</div>' +
+    '<div class="pname">' + esc(name) + '</div>' + gridPriceHtml(code) +
     '<div class="pcard-action">' + cardAction(code) + '</div></div>';
+}
+
+// Grid card: the sales-unit price, and the base-unit price on its own small line under it.
+function gridPriceHtml(code) {
+  const p = priceOf(code);
+  if (!p) return '';
+  return '<div class="pprice">' + esc(priceText(p)) + (p.base ? '<span class="pprice-base">' + esc(basePriceText(p)) + '</span>' : '') + '</div>';
 }
 
 function cardAction(code) {
@@ -1515,6 +1576,15 @@ function famAction(it) {
 function famPhotoCode(codes) {
   return codes.find(c => (qty[c] || 0) > 0 && hasImage(c)) || codes.find(c => hasImage(c)) || codes[0];
 }
+// A family card (several variants on one card): one price when every priced variant costs the same,
+// otherwise "החל מ־" + the lowest. The sheet shows the exact price of the selected variant.
+function famPriceText(codes) {
+  const ps = codes.map(priceOf).filter(Boolean);
+  if (!ps.length) return '';
+  const min = ps.reduce((a, b) => (b.amount < a.amount ? b : a));
+  const same = ps.every(p => p.amount === min.amount && p.unit === min.unit);
+  return (same && ps.length === codes.length ? '' : 'החל מ־') + priceText(min);
+}
 function familyCard(it) {
   const members = it.codes.map(findSku);
   const shown = famPhotoCode(it.codes);
@@ -1533,6 +1603,7 @@ function familyCard(it) {
       (vars ? '<span class="pswatches">' + vars + '</span>' : '') +
     '</div>' +
     '<div class="pname">' + esc(it.name) + '</div>' +
+    (famPriceText(it.codes) ? '<div class="pprice">' + esc(famPriceText(it.codes)) + '</div>' : '') +
     '<div class="pcard-action">' + famAction(it) + '</div></div>';
 }
 function familyListCard(it) {
@@ -1546,6 +1617,7 @@ function familyListCard(it) {
     (hasImage(shown) ? '<img src="' + esc(imageUrl(shown)) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'on\')" onerror="this.remove()">' : '') + '</div>';
   return '<div class="prod lcard fam' + (total > 0 ? ' has-qty' : '') + '" data-family="' + esc(it.family) + '" data-codes="' + esc(it.codes.join('|')) + '">' + thumb +
     '<div class="linfo"><div class="lname">' + esc(it.name) + '</div>' +
+      (famPriceText(it.codes) ? '<div class="lprice">' + esc(famPriceText(it.codes)) + '</div>' : '') +
       '<div class="lmeta"><span class="lvars">' + familyVariantsHtml(members) + '</span>' +
         '<span class="lsku">' + it.codes.length + ' סוגים</span></div></div>' +
     '<div class="pcard-action">' + famAction(it) + '</div></div>';
@@ -1718,6 +1790,11 @@ function updateSheet() {
       // A family shows which variant is selected; a single product already has its name as the title.
       (isFamily ? '<div class="vs-pick-name">' + esc(cur.name) + '</div>' : '') +
       '<div class="vs-pick-meta">' + esc(displayCode(code)) + (unit ? ' · ' + esc(unit) : '') + '</div>' +
+      // Price: the sales-unit price, then the base-unit price + VAT label on a small line of their own.
+      (priceOf(code)
+        ? '<div class="vs-pick-price">' + esc(priceText(priceOf(code))) + '</div>' +
+          '<div class="vs-pick-meta">' + esc([basePriceText(priceOf(code)), vatLabel()].filter(Boolean).join(' · ')) + '</div>'
+        : '') +
       // Its own line, always there (empty until a quantity is set) — adding the first unit must not grow the sheet.
       '<div class="vs-pick-meta">' + (conv ? esc(conv) : '&nbsp;') + '</div>' +
     '</div>' + ctrl;
@@ -1759,13 +1836,14 @@ function renderCart() {
       (byMkt[info.market_type_id] = byMkt[info.market_type_id] || []).push({ code, q, name: info.name, needs });
     });
 
-  let html = Object.entries(byMkt).map(([mkt, rows]) =>
+  let html = cartEstimateHtml(items) + Object.entries(byMkt).map(([mkt, rows]) =>
     '<div class="cart-group"><div class="cart-group-title">' + esc(marketName(mkt)) + ' · ' + rows.length + '</div>' +
     rows.map(r =>
       '<div class="crow' + (r.needs ? ' needs-qty' : '') + '"' + (r.needs ? ' style="border-inline-start:3px solid var(--amber);background:var(--amber-soft)"' : '') + '><div class="crow-info"><div class="crow-name">' + esc(r.name) +
         (r.needs ? ' <span style="color:var(--amber-ink);font-size:11.5px;font-weight:700">· אשר כמות</span>' : '') + '</div>' +
         '<div class="crow-sku">' + esc(displayCode(r.code)) + '</div>' +
-        (convText(r.code, r.q) ? '<div class="crow-conv">' + esc(convText(r.code, r.q)) + '</div>' : '') + '</div>' +
+        (convText(r.code, r.q) ? '<div class="crow-conv">' + esc(convText(r.code, r.q)) + '</div>' : '') +
+        cartPriceHtml(r.code, r.q) + '</div>' +
         '<div class="crow-ctrls">' +
           '<button class="qbtn minus" onclick="dec(\'' + js(r.code) + '\')" aria-label="הפחת">−</button>' +
           '<button class="qnum" onclick="openKeypad(\'' + js(r.code) + '\')">' + r.q + '</button>' +
@@ -1777,6 +1855,30 @@ function renderCart() {
   html += cartSuggestionsHtml();
   list.innerHTML = html;
   setCartBottom(isEditExpired() ? 'disabled' : (pending.length ? 'needsqty' : 'send'));
+}
+
+// Cart line price (Phase 1.5b): unit price × quantity = line total. Only when the org shows prices; a line
+// without a price says so, and is left out of the estimate.
+function cartPriceHtml(code, q) {
+  if (!pricesOn()) return '';
+  const p = priceOf(code);
+  if (!p) return '<div class="crow-price none">ללא מחיר</div>';
+  const total = lineTotal(code, q);
+  return '<div class="crow-price">' + esc(priceText(p)) + (total !== null ? ' · <span class="tot">סה״כ ' + esc(money(total)) + '</span>' : '') + '</div>';
+}
+
+// Estimated order total (Phase 1.5b decision S): the sum of the priced lines, in the org's VAT convention.
+// The ERP invoice stays the real number (discounts, weighed goods, rounding) — the block says so.
+function cartEstimateHtml(items) {
+  if (!pricesOn() || !items.length) return '';
+  let sum = 0, priced = 0;
+  items.forEach(([code, q]) => { const t = lineTotal(code, q); if (t !== null) { sum += t; priced++; } });
+  if (!priced) return '';
+  const cover = priced < items.length ? ' · ' + priced + ' מתוך ' + items.length + ' פריטים מתומחרים' : '';
+  return '<div class="cart-est"><div class="cart-est-row"><span class="cart-est-label">סה״כ משוער</span>' +
+    '<span class="cart-est-vat">' + esc(vatLabel()) + '</span>' +
+    '<span class="cart-est-sum">' + esc(money(Math.round(sum * 100) / 100)) + '</span></div>' +
+    '<div class="cart-est-note">המחיר הסופי בחשבונית' + esc(cover) + '</div></div>';
 }
 
 // "אולי תרצה להוסיף גם" — favourites (suggested qty > 0) not already in the cart. Edit flow only,
