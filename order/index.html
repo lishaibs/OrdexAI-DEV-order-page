@@ -42,7 +42,12 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 @keyframes om-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.phone{max-width:440px;margin-inline:auto;min-height:100vh;background:var(--app);position:relative;box-shadow:0 0 60px rgba(12,59,43,.14);overflow:hidden}
+/* App width: a phone column by default; a tablet / desktop gets a WIDER app so the photo grid adds
+   columns (computeLayout). The cart, the list layout and the bottom button stay at a reading width. */
+:root{--app-max:440px;--read-max:440px}
+@media (min-width:720px){:root{--app-max:760px;--read-max:620px}}
+@media (min-width:1100px){:root{--app-max:1040px}}
+.phone{max-width:var(--app-max);margin-inline:auto;min-height:100vh;background:var(--app);position:relative;box-shadow:0 0 60px rgba(12,59,43,.14);overflow:hidden}
 
 /* header */
 .hdr{background:var(--surface);padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--line)}
@@ -122,9 +127,9 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .hero-btn.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
 .hero-btn.danger:active{background:#f9dede}
 
-/* ── PAGER: 10 products per page (2 cols × 5 rows), pages snap sideways ──
-   The pager's height AND how many products a page holds are measured in JS (computeLayout), so a
-   whole page always fits the screen — sideways swiping is the only way through the catalog.
+/* ── PAGER: big cards — 4 products per page on a phone (2 × 2), more columns/rows on bigger screens ──
+   The pager's height, the column count AND how many products a page holds are measured in JS
+   (computeLayout), so a whole page always fits the screen — sideways swiping is the only way through.
    Peek: the container is padded 14px while a page is (100% − 54px) wide, so ~28px of
    the neighbouring page stays visible — the affordance that says "there's more". */
 .pager{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
@@ -138,7 +143,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 /* Row count and row height are both measured in JS (computeLayout): the grid holds exactly the
    rows that fit, and the cards grow to fill the leftover. Nothing here ever scrolls vertically —
    a page that doesn't fit is a page with fewer products on it, not a page you scroll. */
-.page-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:var(--card-h,140px);gap:8px;overflow:hidden}
+.page-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:var(--card-h,140px);gap:8px;overflow:hidden}
 /* ?per= pins a count the screen may not fit — scroll rather than silently clip products away */
 .pager.forced .page-grid{overflow-y:auto;overscroll-behavior-y:contain}
 /* dots — position within the whole catalog, tappable. Fixed height so the maths above is stable. */
@@ -294,7 +299,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .empty-list-text{font-weight:600;color:var(--ink-2)}
 
 /* sticky bottom bar (catalog) */
-.catalog-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--app) 78%,rgba(245,248,246,0));z-index:120}
+.catalog-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--read-max);padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--app) 78%,rgba(245,248,246,0));z-index:120}
 .bar-btn{width:100%;padding:15px 18px;border-radius:14px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:space-between;background:#e3ede8;color:#7d968b}
 .bar-btn.on{background:var(--green-mid);color:#fff;box-shadow:0 8px 20px rgba(12,59,43,.28)}
 .bar-btn-left{display:flex;align-items:center;gap:10px}
@@ -337,7 +342,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .suggest-name{font-size:13.5px;font-weight:600}
 .suggest-meta{font-size:11px;color:var(--amber-ink);font-weight:700;margin-top:2px}
 .suggest-add{flex:none;background:#fff;color:var(--amber-ink);border:1.5px solid var(--amber-line-2);border-radius:999px;font-size:13px;font-weight:800;padding:8px 15px}
-.cart-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--surface);border-top:1px solid var(--line);padding:12px 14px calc(16px + env(safe-area-inset-bottom));z-index:120;box-shadow:0 -6px 22px rgba(12,59,43,.07)}
+.cart-bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--read-max);background:var(--surface);border-top:1px solid var(--line);padding:12px 14px calc(16px + env(safe-area-inset-bottom));z-index:120;box-shadow:0 -6px 22px rgba(12,59,43,.07)}
 .send-btn{width:100%;padding:16px;border-radius:14px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--wa);color:var(--wa-ink);box-shadow:0 6px 18px rgba(37,211,102,.32)}
 .send-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
 .send-btn:disabled{background:#eef3f0;color:var(--ink-4);box-shadow:none}
@@ -418,6 +423,12 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .errbox{text-align:center;padding:60px 28px;min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink-2)}
 .errbox .ei{font-size:32px;margin-bottom:12px}
 .errbox-text{font-size:15px;font-weight:600;text-wrap:pretty}
+
+/* tablet / desktop: the app is wider (--app-max) for the photo grid; text-like views keep a reading width */
+@media (min-width:720px){
+  #cart-items,.list{max-width:var(--read-max);margin-inline:auto}
+  .deadline{max-width:calc(var(--read-max) - 28px);margin-inline:auto}
+}
 </style>
 </head>
 <body>
@@ -612,10 +623,19 @@ function photoOn(img) { img.classList.add('on'); if (img.parentNode) img.parentN
 // capped at 10. A fixed count would mean a page taller than the screen on a phone, which brings
 // back vertical scrolling — the thing paging sideways is meant to replace. So the page always fits,
 // and the number of pages varies with the device instead.
-const MAX_PER_PAGE = 10;
+// Big cards (user decision 2026-12-01): a phone gets 2 columns × 2 rows, so a photo is as wide as half
+// the screen allows and close to square. Wider screens add a column per ~TARGET_CARD_W (about a phone card), and taller ones
+// add rows while each photo box stays at least PHOTO_MIN_RATIO as tall as it is wide — so a tablet or a
+// desktop shows more products per page at the SAME card size, never smaller cards.
+const MAX_PER_PAGE = 12;                                               // hard cap on any screen
+const PHONE_ROWS   = 2;                                                // 2 columns → at most 2 rows (4 per page)
+const MAX_COLS     = 6;
+const TARGET_CARD_W = 150;                                             // one more column per ~150px of page width
+const PHOTO_MIN_RATIO = 0.8;                                           // photo box height ≥ 0.8 × its width
+const CARD_CHROME  = 80;                                               // card padding + name + button (+ price line)
 const FORCED_PER   = Math.max(0, parseInt(Q.get('per'), 10) || 0);     // ?per= pins it, for comparing
 const MIN_CARD_H   = Math.max(90, parseInt(Q.get('card'), 10) || 140); // below this a photo stops reading
-const MIN_ROWS     = 2;                                                // never fewer than 4 per page
+const MIN_ROWS     = 2;                                                // never fewer than 2 rows per page
 const GAP = 8, PAGE_HEAD_H = 26, PAGER_PAD = 10, DOTS_H = 22;          // fixed parts of the layout maths
 const FIT_Q      = (Q.get('fit') || '').toLowerCase();                  // ?fit=contain|cover overrides
 // Zoom compensates for loosely-framed source photos: the raw Ariel shots are landscape studio images
@@ -1172,10 +1192,18 @@ function computeLayout() {
   const pagerH = Math.max(floorH, window.innerHeight - top - DOTS_H - barH - 4);
   const gridH  = pagerH - PAGER_PAD - PAGE_HEAD_H;
 
-  // Whole cards at the floor size, clamped: at least 2 rows (a page of 2 products would be all
-  // swiping), at most the 10-per-page cap. Between those the screen decides.
-  let rows = Math.floor((gridH + GAP) / (MIN_CARD_H + GAP));
-  rows = Math.min(Math.floor(MAX_PER_PAGE / 2), Math.max(MIN_ROWS, rows));
+  // Columns from the WIDTH: a page is the pager's content box minus the 54px peek. A phone is 2.
+  const pageW = Math.max(200, pager.clientWidth - 28 - 54);
+  let cols = Math.max(2, Math.min(MAX_COLS, Math.floor((pageW + GAP) / (TARGET_CARD_W + GAP))));
+  if (FORCED_PER) cols = 2;
+  const cardW = (pageW - (cols - 1) * GAP) / cols;
+  // Rows from the HEIGHT: as many as fit while each photo box stays near-square — at least 2 rows
+  // (a page of 2 products would be all swiping), at most 2 on a 2-column phone (4 per page), and the
+  // per-page cap. A screen too short for 2 such rows still gets 2: the cards shrink to fit.
+  const chrome = CARD_CHROME + (pricesOn() ? 18 : 0);
+  const minH   = Math.max(MIN_CARD_H, Math.round(cardW * PHOTO_MIN_RATIO + chrome));
+  let rows = Math.floor((gridH + GAP) / (minH + GAP));
+  rows = Math.max(MIN_ROWS, Math.min(cols === 2 ? PHONE_ROWS : Math.floor(MAX_PER_PAGE / cols), rows));
   if (FORCED_PER) rows = Math.max(1, Math.ceil(FORCED_PER / 2));
   // Cards then grow to fill the leftover exactly — no dead strip at the bottom of a page. On a
   // screen too short even for one floor-height row the card shrinks instead of scrolling: the
@@ -1183,7 +1211,7 @@ function computeLayout() {
   // may not have room for, so there the card keeps its size and that page scrolls (see .forced).
   const fill  = Math.floor((gridH - (rows - 1) * GAP) / rows);
   const cardH = FORCED_PER ? Math.max(MIN_CARD_H, fill) : Math.max(70, fill);
-  return { pagerH, rows, cardH, size: FORCED_PER || rows * 2 };
+  return { pagerH, rows, cols, cardH, size: FORCED_PER || rows * cols };
 }
 
 // Apply the measured heights without re-chunking (resize that didn't change the products per page).
@@ -1191,6 +1219,7 @@ function applyLayout(L) {
   const pager = document.getElementById('pager');
   pager.style.height = L.pagerH + 'px';
   pager.style.setProperty('--card-h', L.cardH + 'px');
+  pager.style.setProperty('--cols', String(L.cols));
   pager.style.setProperty('--fit', photoFit());
   pager.style.setProperty('--zoom', photoZoom());
   pager.classList.toggle('forced', !!FORCED_PER);
