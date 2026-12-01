@@ -163,6 +163,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .pthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--fit,cover);display:block;
   transform:scale(var(--zoom,1));opacity:0;transition:opacity .18s ease}
 .pthumb img.on{opacity:1}
+.pthumb.lit,.lthumb.lit{background:#fff!important}   /* inline style carries the category tint */
 .pinitial{font-family:'Plus Jakarta Sans';font-weight:800;font-size:26px;line-height:1}
 .pqty-badge{position:absolute;top:4px;inset-inline-end:4px;min-width:23px;height:23px;padding:0 6px;border-radius:999px;
   background:var(--wa);color:var(--wa-ink);font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #fff;font-variant-numeric:tabular-nums}
@@ -528,7 +529,7 @@ const CAT_COLORS = {
 //   ?clarify=1       also open with clarification / "מכל סוג" questions pending
 //   ?prices=1        also show made-up ERP prices (Phase 1.5b); add &vat=gross for the VAT-inclusive label
 //   ?units=1         also give products made-up sales units (some with a base-unit conversion)
-//   ?prepared=1      the prepared <sku_code>.webp photos at zoom 1 (server: --images …/prepared)
+//   ?prepared=1      the prepared <sku_code>.webp photos at the real default zoom (server: --images …/prepared)
 //   ?logo=<url>      an org logo in the header
 const Q         = new URLSearchParams(location.search);
 const IMG_BASE  = (Q.get('img') || 'https://noxzdedrjbepwakcdsfh.supabase.co/storage/v1/object/public/product-images').replace(/\/+$/, '');
@@ -603,6 +604,8 @@ function demoTile(code) {
 }
 // A photo that fails to load is simply removed — the tinted initial is already behind it.
 function imgFail(img) { img.remove(); }
+// A photo that DID load: show it, and turn its box white (see PHOTO_ZOOM) instead of the category tint.
+function photoOn(img) { img.classList.add('on'); if (img.parentNode) img.parentNode.classList.add('lit'); }
 
 // ── State ──
 // Products per page is MEASURED, not fixed: 2 columns × as many rows as the screen actually holds,
@@ -619,6 +622,11 @@ const IMG_FIT    = (Q.get('fit') === 'contain') ? 'contain' : 'cover'; // how a 
 // with the product small and centred in a large white field, so the card crops into the middle.
 // Photos shot to spec — square, tight — want zoom 1. ?zoom= overrides; the dataset sets its own.
 const IMG_ZOOM   = parseFloat(Q.get('zoom')) || null;
+// Default when neither overrides: slightly ZOOMED OUT. Prepared photos are squares (product + 6% margin) and
+// the card's photo box is wider than tall, so "cover" alone cuts the top and bottom off tall products
+// (Gladiator's bottles lost their caps). 0.85 shows the whole product in a typical card; the box behind a
+// loaded photo turns white (photoOn) so the margin this opens up blends into the photo's own background.
+const PHOTO_ZOOM = 0.85;
 let pageIndex = 0;            // active page in the pager
 let pagerObserver = null;     // IntersectionObserver tracking which page is on screen
 let pagerSig = null;          // tab|category|search of the rendered pager — page index survives a re-render of the same list
@@ -756,11 +764,11 @@ async function init() {
     // ?prices=1 → made-up ERP prices in the catalog's shape (Phase 1.5b), so the price display can be looked
     // at offline. Every 9th product has none ("ללא מחיר"); products with a pack factor get a base price too.
     if (Q.get('prices') === '1') applyDemoPrices(Q.get('vat') === 'gross' ? 'gross' : 'net');
-    // ?prepared=1 → the PREPARED photos (trimmed + squared by prepare_photos.py, named <sku_code>.webp) at zoom 1
+    // ?prepared=1 → the PREPARED photos (trimmed + squared by prepare_photos.py, named <sku_code>.webp) at the default zoom
     // — what the real page serves — instead of the raw studio shots with the dataset's 1.8× zoom.
     // Run the server with --images <…/arielbakery-catalog/prepared>.
     if (Q.get('prepared') === '1') {
-      catalog.imageZoom = 1;
+      delete catalog.imageZoom;            // the real page's default zoom (PHOTO_ZOOM)
       (catalog.skus || []).forEach(s => { s.image = '/images/' + encodeURIComponent(s.sku_code) + '.webp'; });
       (catalog.favorites || []).forEach(f => { f.image = '/images/' + encodeURIComponent(f.sku_code) + '.webp'; });
     }
@@ -1179,7 +1187,7 @@ function applyLayout(L) {
   pager.style.height = L.pagerH + 'px';
   pager.style.setProperty('--card-h', L.cardH + 'px');
   pager.style.setProperty('--fit', IMG_FIT);
-  pager.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || 1));
+  pager.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || PHOTO_ZOOM));
   pager.classList.toggle('forced', !!FORCED_PER);
 }
 
@@ -1290,7 +1298,7 @@ function renderList() {
   const el = document.getElementById('list');
   const built = buildGroups();
   if (built.empty) { el.innerHTML = emptyList(built.empty); return; }
-  el.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || 1));
+  el.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || PHOTO_ZOOM));
   el.innerHTML = built.groups.map(g =>
     '<div class="group">' +
       '<div class="group-head"><span class="group-title">' + esc(g.title) + '</span>' +
@@ -1312,7 +1320,7 @@ function listCard(code, name, suggested) {
     '<span class="pinitial" style="font-size:20px">' + esc(initial) + '</span>' +
     (hasImage(code)
       ? '<img src="' + esc(imageUrl(code)) + '" alt="" loading="lazy" decoding="async" ' +
-        'onload="this.classList.add(\'on\')" onerror="this.remove()">'
+        'onload="photoOn(this)" onerror="this.remove()">'
       : '') + '</div>';
   const lp = priceOf(code);
   const lprice = lp ? '<div class="lprice">' + esc(priceText(lp)) + (lp.base ? '<span class="lprice-base">' + esc(basePriceText(lp)) + '</span>' : '') + '</div>' : '';
@@ -1335,7 +1343,7 @@ function productCard(code, name, suggested) {
   // The tinted initial underneath covers "no photo", "not loaded yet" and "failed" alike.
   const img = hasImage(code)
     ? '<img data-src="' + esc(imageUrl(code)) + '" alt="' + esc(name) + '" decoding="async" ' +
-      'onload="this.classList.add(\'on\')" onerror="this.remove()">'
+      'onload="photoOn(this)" onerror="this.remove()">'
     : '';
   return '<div class="prod pcard' + (q > 0 ? ' has-qty' : '') + '" data-code="' + esc(code) + '">' +
     '<div class="pthumb" style="background:' + col.bg + '" onclick="openProduct(\'' + js(code) + '\')">' +
@@ -1676,7 +1684,7 @@ function familyCard(it) {
   const initial = (it.name || '?').trim()[0] || '·';
   const total = famTotal(it.codes);
   const img = hasImage(shown)
-    ? '<img data-src="' + esc(imageUrl(shown)) + '" alt="' + esc(it.name) + '" decoding="async" onload="this.classList.add(\'on\')" onerror="this.remove()">'
+    ? '<img data-src="' + esc(imageUrl(shown)) + '" alt="' + esc(it.name) + '" decoding="async" onload="photoOn(this)" onerror="this.remove()">'
     : '';
   const vars = familyVariantsHtml(members);
   const open = 'openVariant(\'' + js(it.family) + '\',\'' + js(it.codes.join('|')) + '\')';
@@ -1698,7 +1706,7 @@ function familyListCard(it) {
   const total = famTotal(it.codes);
   const thumb = '<div class="lthumb" style="background:' + col.bg + ';color:' + col.fg + '" onclick="openVariant(\'' + js(it.family) + '\',\'' + js(it.codes.join('|')) + '\')">' +
     '<span class="pinitial" style="font-size:20px">' + esc(initial) + '</span>' +
-    (hasImage(shown) ? '<img src="' + esc(imageUrl(shown)) + '" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'on\')" onerror="this.remove()">' : '') + '</div>';
+    (hasImage(shown) ? '<img src="' + esc(imageUrl(shown)) + '" alt="" loading="lazy" decoding="async" onload="photoOn(this)" onerror="this.remove()">' : '') + '</div>';
   return '<div class="prod lcard fam' + (total > 0 ? ' has-qty' : '') + '" data-family="' + esc(it.family) + '" data-codes="' + esc(it.codes.join('|')) + '">' + thumb +
     '<div class="linfo"><div class="lname">' + esc(it.name) + '</div>' +
       (famPriceText(it.codes) ? '<div class="lprice">' + esc(famPriceText(it.codes)) + '</div>' : '') +
