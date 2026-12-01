@@ -604,7 +604,7 @@ function demoTile(code) {
 }
 // A photo that fails to load is simply removed — the tinted initial is already behind it.
 function imgFail(img) { img.remove(); }
-// A photo that DID load: show it, and turn its box white (see PHOTO_ZOOM) instead of the category tint.
+// A photo that DID load: show it, and turn its box white (see photoFit) instead of the category tint.
 function photoOn(img) { img.classList.add('on'); if (img.parentNode) img.parentNode.classList.add('lit'); }
 
 // ── State ──
@@ -617,16 +617,21 @@ const FORCED_PER   = Math.max(0, parseInt(Q.get('per'), 10) || 0);     // ?per= 
 const MIN_CARD_H   = Math.max(90, parseInt(Q.get('card'), 10) || 140); // below this a photo stops reading
 const MIN_ROWS     = 2;                                                // never fewer than 4 per page
 const GAP = 8, PAGE_HEAD_H = 26, PAGER_PAD = 10, DOTS_H = 22;          // fixed parts of the layout maths
-const IMG_FIT    = (Q.get('fit') === 'contain') ? 'contain' : 'cover'; // how a photo fills its box
-// Zoom compensates for loosely-framed source photos: the Ariel shots are landscape studio images
+const FIT_Q      = (Q.get('fit') || '').toLowerCase();                  // ?fit=contain|cover overrides
+// Zoom compensates for loosely-framed source photos: the raw Ariel shots are landscape studio images
 // with the product small and centred in a large white field, so the card crops into the middle.
-// Photos shot to spec — square, tight — want zoom 1. ?zoom= overrides; the dataset sets its own.
+// ?zoom= overrides; a dataset may set its own (catalog.imageZoom).
 const IMG_ZOOM   = parseFloat(Q.get('zoom')) || null;
-// Default when neither overrides: slightly ZOOMED OUT. Prepared photos are squares (product + 6% margin) and
-// the card's photo box is wider than tall, so "cover" alone cuts the top and bottom off tall products
-// (Gladiator's bottles lost their caps). 0.85 shows the whole product in a typical card; the box behind a
-// loaded photo turns white (photoOn) so the margin this opens up blends into the photo's own background.
-const PHOTO_ZOOM = 0.85;
+// How a photo fills its box: the WHOLE photo always fits ("contain"). Prepared photos are squares (product +
+// 6% margin) and the card's photo box is wider than tall, so "cover" cut the top and bottom off tall products
+// (Gladiator's bottles lost their caps and bases). The box behind a loaded photo turns white (photoOn), so the
+// space beside the photo blends into its own white background. A dataset that sets imageZoom (loosely framed
+// raw shots — the offline Ariel demo) keeps cover + that zoom: the zoom only makes sense when cropping.
+function photoFit() {
+  if (FIT_Q === 'contain' || FIT_Q === 'cover') return FIT_Q;
+  return catalog && catalog.imageZoom ? 'cover' : 'contain';
+}
+function photoZoom() { return String(IMG_ZOOM || (catalog && catalog.imageZoom) || 1); }
 let pageIndex = 0;            // active page in the pager
 let pagerObserver = null;     // IntersectionObserver tracking which page is on screen
 let pagerSig = null;          // tab|category|search of the rendered pager — page index survives a re-render of the same list
@@ -768,7 +773,7 @@ async function init() {
     // — what the real page serves — instead of the raw studio shots with the dataset's 1.8× zoom.
     // Run the server with --images <…/arielbakery-catalog/prepared>.
     if (Q.get('prepared') === '1') {
-      delete catalog.imageZoom;            // the real page's default zoom (PHOTO_ZOOM)
+      delete catalog.imageZoom;            // the real page's default: whole photo, no zoom (photoFit)
       (catalog.skus || []).forEach(s => { s.image = '/images/' + encodeURIComponent(s.sku_code) + '.webp'; });
       (catalog.favorites || []).forEach(f => { f.image = '/images/' + encodeURIComponent(f.sku_code) + '.webp'; });
     }
@@ -1186,8 +1191,8 @@ function applyLayout(L) {
   const pager = document.getElementById('pager');
   pager.style.height = L.pagerH + 'px';
   pager.style.setProperty('--card-h', L.cardH + 'px');
-  pager.style.setProperty('--fit', IMG_FIT);
-  pager.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || PHOTO_ZOOM));
+  pager.style.setProperty('--fit', photoFit());
+  pager.style.setProperty('--zoom', photoZoom());
   pager.classList.toggle('forced', !!FORCED_PER);
 }
 
@@ -1298,7 +1303,7 @@ function renderList() {
   const el = document.getElementById('list');
   const built = buildGroups();
   if (built.empty) { el.innerHTML = emptyList(built.empty); return; }
-  el.style.setProperty('--zoom', String(IMG_ZOOM || (catalog && catalog.imageZoom) || PHOTO_ZOOM));
+  el.style.setProperty('--zoom', photoZoom());
   el.innerHTML = built.groups.map(g =>
     '<div class="group">' +
       '<div class="group-head"><span class="group-title">' + esc(g.title) + '</span>' +
