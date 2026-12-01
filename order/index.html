@@ -963,7 +963,7 @@ function renderClarifyBox() {
         (q > 0 ? '✓ ' : '✏️ ') + esc(info.name) + (q > 0 ? '' : ' — אשר כמות') + '</span>' +
       '<div class="stepper" style="flex:none">' +
         '<button class="qbtn minus" onclick="dec(\'' + js(code) + '\')" aria-label="הפחת">−</button>' +
-        '<button class="qnum" onclick="openKeypad(\'' + js(code) + '\')">' + q + '</button>' +
+        '<button class="qnum" onclick="openKeypad(\'' + js(code) + '\')">' + qnumInner(code, q) + '</button>' +
         '<button class="qbtn plus" onclick="inc(\'' + js(code) + '\')" aria-label="הוסף">+</button>' +
       '</div></div>');
   });
@@ -1932,7 +1932,7 @@ function renderCart() {
         cartPriceHtml(r.code, r.q) + '</div>' +
         '<div class="crow-ctrls">' +
           '<button class="qbtn minus" onclick="dec(\'' + js(r.code) + '\')" aria-label="הפחת">−</button>' +
-          '<button class="qnum" onclick="openKeypad(\'' + js(r.code) + '\')">' + r.q + '</button>' +
+          '<button class="qnum" onclick="openKeypad(\'' + js(r.code) + '\')">' + qnumInner(r.code, r.q) + '</button>' +
           '<button class="qbtn plus" onclick="inc(\'' + js(r.code) + '\')" aria-label="הוסף">+</button>' +
           '<button class="rm-btn" onclick="removeFromCart(\'' + js(r.code) + '\')" aria-label="הסר"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" stroke-linejoin="round" stroke-linecap="round"></path></svg></button>' +
         '</div></div>').join('') +
