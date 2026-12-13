@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex, nofollow">
 <title>מרכז ניהול</title>
 <!-- ─────────────────────────────────────────────────────────────────────────────
-     Distributor portal — onboarding screen (CR 20261210-onboarding-coach-portal).
+     Distributor portal (CR 20261210-onboarding-coach-portal; the rest of the mockup's screens —
+     היום / הזמנות / לקוחות / קליטה / נתונים / הגדרות — CR 20261213-portal-screens).
+     ?view=today|orders|customers|onboarding|stats|settings opens that screen.
      Opened from the bot's "ניהול" link: ?t=<24h portal token>. The token is moved to
      localStorage and stripped from the URL on load, so it never sits in history or a referrer.
      Same design language as /order/ (tokens, header, sheets, toast).
@@ -225,6 +227,88 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
 .date.cur b{color:var(--amber-ink)}
 .date.cur small{color:var(--amber-ink)}
 
+/* views nav — six screens, scrolls sideways on a narrow phone */
+.views{overflow-x:auto;scrollbar-width:none;position:sticky;top:65px;z-index:90}
+.views::-webkit-scrollbar{display:none}
+.view{flex:1 0 auto;padding:0 12px;font-size:14.5px}
+
+/* today */
+.clock{padding:16px;display:flex;align-items:center;gap:14px}
+.clock-ico{width:48px;height:48px;border-radius:14px;background:var(--wa-soft);display:grid;place-items:center;font-size:22px;flex:none}
+.clock.closed .clock-ico{background:#eef3f0}
+.clock.late .clock-ico{background:var(--amber-bg)}
+.clock-t{font-size:18px;font-weight:800;line-height:1.3;text-wrap:pretty}
+.clock-s{font-size:14px;color:var(--ink-3);margin-top:2px;text-wrap:pretty}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:start;min-height:96px;display:flex;flex-direction:column;gap:2px}
+button.tile{cursor:pointer}
+.tile.warn{background:var(--amber-bg);border-color:var(--amber-line)}
+.tile.bad{background:var(--danger-bg);border-color:var(--danger-line)}
+.tile-n{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile-n small{font-size:15px;font-weight:700;color:var(--ink-3)}
+.tile-l{font-size:14px;font-weight:700;color:var(--ink-2);text-wrap:pretty}
+.tile-s{font-size:12.5px;color:var(--ink-3);margin-top:auto}
+.act.tel{background:#fff;color:var(--green);border:1.5px solid var(--line-2);min-width:48px;padding:0 10px}
+.acts{display:flex;gap:6px;flex:none}
+.um-text{font-size:14.5px;font-weight:700;color:var(--danger-ink)}
+
+/* cards in sheets */
+.kv{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.kv:first-child{border-top:none}
+.kv span{color:var(--ink-3);font-weight:600;min-width:88px;flex:none}
+.kv b{font-weight:700;flex:1;min-width:0;text-wrap:pretty}
+.kv .days-link{margin:-6px 0}
+.ln{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ln:first-child{border-top:none}
+.ln-q{flex:none;min-width:58px;font-weight:800;font-variant-numeric:tabular-nums}
+.ln-n{flex:1;min-width:0;font-weight:600}
+.ln-n small{display:block;font-size:12.5px;color:var(--ink-3);font-weight:600}
+.ln.um .ln-n{color:var(--danger-ink)}
+.sheet-h{font-size:13px;font-weight:800;color:var(--ink-3);margin:16px 0 4px}
+.sheet-row{display:flex;gap:8px;margin-top:14px}
+.sheet-row>*{flex:1}
+.sheet-go.danger{background:var(--danger);color:#fff}
+.sheet-go.ghost{background:#fff;border:1.5px solid var(--line-2);color:var(--green)}
+.field{width:100%;height:52px;border:1.5px solid var(--line-2);border-radius:12px;padding:0 14px;font-size:16px;margin-bottom:12px;direction:ltr;text-align:left}
+.field:focus{outline:none;border-color:var(--wa-deep)}
+.who-btn{flex:1;min-width:0;text-align:start;padding:4px 0}
+.c-type{background:#eef0fb;color:#3b4a8a;border-color:#d6dbf3}
+.c-type::before{display:none}
+
+/* pending approvals */
+.pend{padding:14px;margin-bottom:8px}
+.pend-t{font-size:16px;font-weight:800}
+.pend-s{font-size:13.5px;color:var(--ink-3);margin-top:2px}
+.pend .sheet-row{margin-top:10px}
+.pend .sheet-row button{min-height:46px;border-radius:12px;font-weight:800;font-size:15px}
+
+/* stats */
+.seg{display:inline-flex;gap:4px;padding:4px;background:#e3ebe6;border-radius:12px;margin-bottom:10px}
+.seg button{min-height:40px;padding:0 16px;border-radius:9px;font-weight:800;color:var(--ink-2)}
+.seg button.on{background:var(--surface);color:var(--green);box-shadow:0 1px 3px rgba(12,59,43,.12)}
+.chart{padding:14px}
+.chart-bars{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}
+.chart-bars i{flex:1;min-width:0;background:var(--wa-deep);border-radius:4px 4px 0 0;min-height:2px}
+.chart-bars i.zero{background:var(--line)}
+.chart-x{display:flex;gap:3px;margin-top:4px;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.chart-x span{flex:1;min-width:0;text-align:center;overflow:hidden}
+.prod-g{padding:10px 14px 4px;font-size:13px;font-weight:800;color:var(--ink-3);background:#f3f7f5;border-top:1px solid var(--line)}
+.prod-g:first-child{border-top:none}
+.prod{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:15px}
+.prod b{flex:none;min-width:64px;font-variant-numeric:tabular-nums}
+.prod span{flex:1;min-width:0}
+
+/* settings */
+.set{padding:4px 16px}
+.set .toggle{border-top:1px solid var(--line)}
+.set .toggle:first-child{border-top:none}
+.set-val{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.set-btn{flex:none;min-height:40px;padding:0 12px;border-radius:10px;background:#fff;border:1.5px solid var(--line-2);font-weight:800;color:var(--green);font-size:14px}
+.st-ok{color:var(--wa-deep);font-weight:800}
+.st-wait{color:var(--amber-ink);font-weight:800}
+.st-bad{color:var(--danger-ink);font-weight:800}
+.join{font-size:13px;direction:ltr;text-align:left;word-break:break-all;color:var(--ink-3);background:var(--app);border-radius:10px;padding:10px;margin:8px 0}
+
 /* boot / expired */
 .loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;gap:16px;color:var(--ink-3);font-size:15px}
 .spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--wa);border-radius:50%;animation:om-spin .75s linear infinite}
@@ -265,9 +349,82 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
     </header>
 
     <nav class="views" role="tablist" aria-label="תצוגה">
-      <button class="view on" id="v-customers" role="tab" aria-selected="true" onclick="setView('customers')">לקוחות</button>
-      <button class="view" id="v-orders" role="tab" aria-selected="false" onclick="setView('orders')">הזמנות פתוחות<span class="n" id="v-orders-n"></span></button>
+      <button class="view on" id="v-today" role="tab" aria-selected="true" onclick="setView('today')">היום</button>
+      <button class="view" id="v-orders" role="tab" aria-selected="false" onclick="setView('orders')">הזמנות<span class="n" id="v-orders-n"></span></button>
+      <button class="view" id="v-customers" role="tab" aria-selected="false" onclick="setView('customers')">לקוחות<span class="n" id="v-customers-n"></span></button>
+      <button class="view" id="v-onboarding" role="tab" aria-selected="false" onclick="setView('onboarding')">קליטה</button>
+      <button class="view" id="v-stats" role="tab" aria-selected="false" onclick="setView('stats')">נתונים</button>
+      <button class="view" id="v-settings" role="tab" aria-selected="false" onclick="setView('settings')">הגדרות</button>
     </nav>
+
+    <main id="view-today">
+      <section class="sec"><div class="card clock" id="clock"><div class="loading" style="min-height:60px"><div class="spinner"></div></div></div></section>
+      <section class="sec" aria-labelledby="td-title">
+        <h2 class="sec-title" id="td-title">מה יש למחר</h2>
+        <div class="tiles" id="tiles"></div>
+        <button class="wide-btn" style="margin-top:10px" id="pdf-btn" onclick="sendPdf()"></button>
+      </section>
+      <section class="sec" aria-labelledby="no-title">
+        <h2 class="sec-title" id="no-title">עוד לא הזמינו למחר</h2>
+        <div class="card list" id="not-ordered"></div>
+      </section>
+      <section class="sec" aria-labelledby="um-title" id="um-sec">
+        <h2 class="sec-title" id="um-title">פריטים שלא זוהו</h2>
+        <div class="card list" id="unmatched"></div>
+      </section>
+    </main>
+
+    <main id="view-clients" class="hidden">
+      <section class="sec hidden" aria-labelledby="pa-title" id="pend-sec">
+        <h2 class="sec-title" id="pa-title">ממתינים לאישורך</h2>
+        <div id="pend-list"></div>
+      </section>
+      <section class="sec" aria-labelledby="cl-title">
+        <h2 class="sec-title" id="cl-title">כל הלקוחות</h2>
+        <div class="tabs" id="cl-tabs" role="tablist"></div>
+        <div class="tools">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input id="cq" type="search" inputmode="search" placeholder="חיפוש לפי שם או טלפון" autocomplete="off" aria-label="חיפוש לקוח לפי שם או טלפון">
+          </label>
+          <button class="filter-btn hidden" id="type-btn" onclick="openTypeSheet()" aria-label="סינון לפי סוג לקוח">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>
+            <span id="type-label">סוג</span>
+          </button>
+        </div>
+        <div class="card list" id="cl-list" style="margin-top:10px"></div>
+      </section>
+    </main>
+
+    <main id="view-stats" class="hidden">
+      <section class="sec">
+        <div class="seg" role="tablist" aria-label="תקופה"><button id="sd-7" class="on" onclick="loadStats(7)">7 ימים</button><button id="sd-30" onclick="loadStats(30)">30 ימים</button></div>
+        <div class="tiles" id="st-tiles"></div>
+      </section>
+      <section class="sec" aria-labelledby="sc-title">
+        <h2 class="sec-title" id="sc-title">הזמנות לפי יום אספקה</h2>
+        <div class="card chart" id="st-chart"></div>
+      </section>
+      <section class="sec" aria-labelledby="sw-title">
+        <h2 class="sec-title" id="sw-title">הזמנות לפי יום בשבוע</h2>
+        <div class="card chart" id="st-dow"></div>
+      </section>
+      <section class="sec" aria-labelledby="sp-title">
+        <h2 class="sec-title" id="sp-title">כמה להעמיס למחר</h2>
+        <div class="card list" id="st-products"></div>
+      </section>
+      <section class="sec" aria-labelledby="si-title">
+        <h2 class="sec-title" id="si-title">לא הזמינו 14 יום ויותר</h2>
+        <div class="card list" id="st-inactive"></div>
+      </section>
+    </main>
+
+    <main id="view-settings" class="hidden">
+      <section class="sec" aria-labelledby="se-o"><h2 class="sec-title" id="se-o">הזמנות ודוחות</h2><div class="card set" id="set-reports"></div></section>
+      <section class="sec" aria-labelledby="se-r"><h2 class="sec-title" id="se-r">תזכורות ללקוחות</h2><div class="card set" id="set-reminders"></div></section>
+      <section class="sec" aria-labelledby="se-c"><h2 class="sec-title" id="se-c">הודעות אליך</h2><div class="card set" id="set-coach"></div></section>
+      <section class="sec" aria-labelledby="se-j"><h2 class="sec-title" id="se-j">קישור הצטרפות ללקוחות</h2><div class="card set" id="set-join" style="padding:14px 16px"></div></section>
+    </main>
 
     <main id="view-orders" class="hidden">
       <section class="sec" aria-labelledby="or-title">
@@ -277,7 +434,7 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
       </section>
     </main>
 
-    <main id="view-customers">
+    <main id="view-onboarding" class="hidden">
       <section class="sec" aria-labelledby="st-title">
         <h2 class="sec-title" id="st-title">איפה הלקוחות שלך עומדים</h2>
         <div class="card status">
@@ -327,13 +484,6 @@ details.more[open]>summary::after{transform:rotate(-135deg)}
             <p style="margin-top:10px">הלקוח לוחץ על הכפתור, ממלא כמה פרטים, ואתם מאשרים אותו בוואטסאפ.</p>
           </div>
         </details>
-        <details class="card more" id="more-settings">
-          <summary>⚙️ הודעות אוטומטיות</summary>
-          <div class="more-body">
-            <div class="muted-note hidden" id="muted-note"><span id="muted-text"></span><button onclick="resumeMessages()">החזר הודעות</button></div>
-            <div id="toggles"></div>
-          </div>
-        </details>
       </section>
     </main>
   </div>
@@ -379,8 +529,14 @@ const KIND_TEXT = {
 // ══════════════════ STATE ══════════════════
 let token = null;
 let D = null;                          // last GET payload
-const S = { view:'customers', tab:'all', q:'', city:null, only:null, sel:new Set(), shown:PAGE_ROWS, osel:new Set() };
+const VIEWS = { today:'view-today', orders:'view-orders', customers:'view-clients', onboarding:'view-onboarding', stats:'view-stats', settings:'view-settings' };
+const S = { view:'today', ctab:'all', cq:'', ctype:null, stDays:7, tab:'all', q:'', city:null, only:null, sel:new Set(), shown:PAGE_ROWS, osel:new Set() };
 let O = null;                          // last GET /portal/orders payload
+let T = null;                          // GET /portal/today
+let C = null; let P = null;            // GET /portal/customers · GET /portal/customers/pending
+let ST = null;                         // GET /portal/stats
+let SET = null;                        // GET /portal/settings
+const INPUT_ICON = { text:'💬', voice:'🎤', image:'📷', document:'📄', web:'🌐' };
 const INPUT_TEXT = { text:'בהודעה', voice:'בהקלטה', image:'בצילום', document:'במסמך', web:'בדף ההזמנה' };
 let pending = null;                    // { timer, run } — the action waiting out its undo window
 
@@ -401,6 +557,16 @@ function shortDate(iso) {
 function plural(n, one, many) { return n === 1 ? one : `${num(n)} ${many}`; }
 const dowOf = (iso) => new Date(iso + 'T12:00:00').getDay();
 const dayLabel = (iso) => `יום ${DAYS[dowOf(iso)]} ${shortDate(iso)}`;
+const daysText = (days) => (days || []).length ? days.map((d) => DAYS_SHORT[d]).join(' ') : '';
+function hhmm(iso) { if (!iso || iso.length === 10) return ''; const d = new Date(iso); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+const qtyText = (q) => Number(q || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 });
+const TEL_ICON = '📞';
+function contactActs(phone, wa) {
+  if (!phone) return '';
+  return `<span class="acts"><a class="act wa" style="min-width:48px" href="https://wa.me/${esc(wa || digits(phone))}" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ">${WA_ICON}</a><a class="act tel" href="tel:${esc(phone)}" aria-label="חיוג ${esc(localPhone(phone))}">${TEL_ICON}</a></span>`;
+}
+const loadingHtml = '<div class="loading" style="min-height:120px"><div class="spinner"></div></div>';
+const failHtml = (fn) => `<div class="empty">לא הצלחנו לטעון.<br><button class="wide-btn ghost" style="margin-top:12px" onclick="${fn}">נסו שוב</button></div>`;
 const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
 
 // ══════════════════ API ══════════════════
@@ -422,7 +588,12 @@ async function api(method, path, body) {
 
 function errorText(err) {
   if (err.status === 429) return 'יותר מדי פעולות ברצף. נסו שוב בעוד כמה דקות.';
-  if (err.code === 'sender_unavailable' || err.code === 'no_onboarding_flow') return 'אי אפשר לשלוח זימונים כרגע. צוות השירות יכול לעזור.';
+  if (err.code === 'sender_unavailable' || err.code === 'no_onboarding_flow') return 'אי אפשר לשלוח הודעות מהבוט כרגע. צוות השירות יכול לעזור.';
+  if (err.code === 'already_handled') return 'הלקוח הזה כבר טופל, אולי בוואטסאפ.';
+  if (err.code === 'outside_window') return 'כדי לקבל קובץ בוואטסאפ, כתבו קודם הודעה כלשהי לבוט (למשל ניהול) ונסו שוב.';
+  if (err.code === 'no_phone') return 'חסר מספר הטלפון שלך במערכת. צוות השירות יכול לעזור.';
+  if (err.code === 'invalid_email') return 'כתובת המייל לא תקינה.';
+  if (err.status === 404) return 'לא מצאנו את זה. אולי זה כבר השתנה. רעננו את הדף.';
   return 'משהו השתבש. נסו שוב בעוד רגע.';
 }
 
@@ -447,8 +618,9 @@ async function load() {
     $('boot').classList.add('hidden');
     $('app').classList.remove('hidden');
     render();
-    if (Q.get('view') === 'orders') setView('orders');
-    else loadOrders({ quiet:true });   // fills the tab's count; the orders view reloads on open
+    const v = Q.get('view');
+    setView(VIEWS[v] ? v : 'today');
+    if (S.view !== 'orders') loadOrders({ quiet:true });   // fills the tab's count; the orders view reloads on open
   } catch (err) {
     if (err.handled) return;
     $('boot').classList.add('hidden');
@@ -502,8 +674,7 @@ function renderTasks(c) {
   const tasks = [];
   if (c.pending) tasks.push({
     cls:'warn', ico:'✋', title:`${plural(c.pending, 'לקוח אחד ממתין', 'לקוחות ממתינים')} לאישורך`,
-    sub:'האישור נעשה בוואטסאפ, בהודעה שקיבלת מהבוט.', btn:'לאישור בוואטסאפ', wa:true,
-    href: D.org.botWa ? `https://wa.me/${D.org.botWa}` : null,
+    sub:'אפשר לאשר כאן, או בהודעה שקיבלת מהבוט בוואטסאפ.', btn:'לאישור', fn:"setView('customers')",
   });
   if (c.needs_days) tasks.push({
     cls:'warn', ico:'📅', title:`${plural(c.needs_days, 'ללקוח אחד', 'לקוחות')} חסרים ימי אספקה`,
@@ -644,6 +815,12 @@ function renderMore() {
   } else {
     $('team-link').classList.add('hidden'); $('team-none').classList.remove('hidden');
   }
+  renderCoachToggles();
+}
+
+// The coach's own messages (mute per kind) — rendered inside the settings screen.
+function renderCoachToggles() {
+  if (!$('toggles')) return;
   const st = D.settings || {};
   const off = new Set(st.muted_kinds || []);
   $('toggles').innerHTML = (st.mutable_kinds || []).map((k) => {
@@ -667,6 +844,7 @@ function clearSel() {
 
 function renderBulk() {
   if (S.view === 'orders') return renderOrderBulk();
+  if (S.view !== 'onboarding') { $('bulk').classList.add('hidden'); $('toast').classList.remove('lift'); return; }
   const rows = selectedRows();
   $('bulk').classList.toggle('hidden', !rows.length);
   $('toast').classList.toggle('lift', !!rows.length);
@@ -717,9 +895,10 @@ let CITY_LIST = [];
 function pickCity(i) { S.city = i >= 0 ? CITY_LIST[i] || null : null; S.shown = PAGE_ROWS; closeSheet(); renderList(); }
 
 let daysPick = new Set(); let daysFor = [];
+const findCustomer = (id) => (D.customers || []).find((r) => r.customer_id === id) || ((C && C.customers) || []).find((r) => r.customer_id === id) || null;
 function openDaysSheet(customerIds) {
   daysFor = [...new Set(customerIds)];
-  const one = daysFor.length === 1 ? (D.customers || []).find((r) => r.customer_id === daysFor[0]) : null;
+  const one = daysFor.length === 1 ? findCustomer(daysFor[0]) : null;
   daysPick = new Set(one ? one.delivery_days || [] : []);
   drawDays(one);
 }
@@ -736,7 +915,7 @@ function drawDays(one) {
 }
 function flipDay(i) {
   daysPick.has(i) ? daysPick.delete(i) : daysPick.add(i);
-  const one = daysFor.length === 1 ? (D.customers || []).find((r) => r.customer_id === daysFor[0]) : null;
+  const one = daysFor.length === 1 ? findCustomer(daysFor[0]) : null;
   drawDays(one);
 }
 async function saveDays() {
@@ -747,6 +926,7 @@ async function saveDays() {
     toast(`ימי האספקה נשמרו${out.updated > 1 ? ` ל-${num(out.updated)} לקוחות` : ''} ✓`);
     S.sel.clear();
     await refresh();
+    if (S.view === 'customers') loadClients();
   } catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
 }
 
@@ -803,15 +983,19 @@ function taskInviteTomorrow() {
 // already has an order on the new date (never merged — quantities never change by surprise).
 function setView(v) {
   S.view = v;
-  $('view-customers').classList.toggle('hidden', v !== 'customers');
-  $('view-orders').classList.toggle('hidden', v !== 'orders');
-  for (const [id, key] of [['v-customers','customers'], ['v-orders','orders']]) {
-    $(id).classList.toggle('on', v === key);
-    $(id).setAttribute('aria-selected', String(v === key));
+  for (const [key, main] of Object.entries(VIEWS)) {
+    $(main).classList.toggle('hidden', v !== key);
+    $('v-' + key).classList.toggle('on', v === key);
+    $('v-' + key).setAttribute('aria-selected', String(v === key));
   }
+  $('v-' + v).scrollIntoView({ block:'nearest', inline:'nearest' });
   renderBulk();   // a send/move waiting out its undo keeps running — its toast stays on screen
   window.scrollTo({ top:0 });
   if (v === 'orders') { if (O) renderOrders(); loadOrders(); }
+  if (v === 'today') loadToday();
+  if (v === 'customers') loadClients();
+  if (v === 'stats') loadStats(S.stDays);
+  if (v === 'settings') loadSettings();
 }
 
 async function loadOrders({ quiet = false } = {}) {
@@ -858,11 +1042,11 @@ function orderRow(o) {
   const bits = [];
   if (!o.movable) bits.push('<span class="chip c-lock">נסגר לשינוי</span>');
   bits.push(`<span>${o.item_count === 1 ? 'פריט אחד' : `${num(o.item_count)} פריטים`}</span>`);
-  if (o.created_at) bits.push(`<span>התקבלה ${shortDate(o.created_at)}${INPUT_TEXT[o.input_type] ? ' ' + INPUT_TEXT[o.input_type] : ''}</span>`);
+  if (o.created_at) bits.push(`<span>${INPUT_ICON[o.input_type] ? `<span aria-hidden="true">${INPUT_ICON[o.input_type]}</span> ` : ''}התקבלה ${shortDate(o.created_at)} ${hhmm(o.created_at)}${INPUT_TEXT[o.input_type] ? ' ' + INPUT_TEXT[o.input_type] : ''}</span>`);
   const who = esc(o.name || 'לקוח');
   return `<div class="row${sel ? ' sel' : ''}">
     <button class="chk" role="checkbox" aria-checked="${sel}" ${o.movable ? '' : 'disabled'} aria-label="בחירת ההזמנה של ${who}" onclick="toggleOrder('${esc(o.id)}')"><span>${sel ? '✓' : ''}</span></button>
-    <div class="who"><div class="who-name">${who}</div><div class="who-meta">${bits.join('')}</div></div>
+    <button class="who who-btn" onclick="openOrderCard('${esc(o.id)}')" aria-label="פרטי ההזמנה של ${who}"><div class="who-name">${who}</div><div class="who-meta">${bits.join('')}</div></button>
     ${o.movable ? `<button class="act soft" onclick="openDateSheet(['${esc(o.id)}'])">שינוי תאריך</button>` : ''}
   </div>`;
 }
@@ -958,15 +1142,364 @@ async function toggleKind(kind) {
   off.has(kind) ? off.delete(kind) : off.add(kind);
   try {
     const out = await api('POST', '/portal/settings', { muted_kinds: [...off] });
-    D.settings.muted_kinds = out.muted_kinds; renderMore();
+    D.settings.muted_kinds = out.muted_kinds; renderCoachToggles();
     toast(off.has(kind) ? 'ההודעות האלה כבויות' : 'ההודעות האלה פעילות');
   } catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
 }
 async function resumeMessages() {
   try {
     const out = await api('POST', '/portal/settings', { resume: true });
-    D.settings.muted_until = out.muted_until; renderMore();
+    D.settings.muted_until = out.muted_until; renderCoachToggles();
     toast('ההודעות האוטומטיות חזרו');
+  } catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
+}
+
+// ══════════════════ TODAY ══════════════════
+// What goes out tomorrow: the cutoff clock, the four tiles (= get_portal_today), who is scheduled
+// and hasn't ordered yet, and lines the bot couldn't match. "Send me the picking list" = the bot's
+// own partial report (only inside the 24h WhatsApp window).
+async function loadToday() {
+  if (!T) $('clock').innerHTML = loadingHtml;
+  try { T = await api('GET', '/portal/today'); renderToday(); }
+  catch (err) { if (!err.handled) $('clock').innerHTML = failHtml('loadToday()'); }
+}
+function renderToday() {
+  const c = T.cutoff || {};
+  const day = dayLabel(T.date);
+  let ico = '⏰', cls = '', title, sub;
+  if (T.closed) { ico = '🚫'; cls = 'closed'; title = `מחר (${day}) אין אספקה`; sub = 'יום חג או יום סגור. הזמנות חדשות ייכנסו ליום האספקה הבא.'; }
+  else if (!c.time) { title = `האספקה הבאה: ${day}`; sub = 'לא הוגדרה שעת סגירה להזמנות. צוות השירות יכול לקבוע אותה.'; }
+  else if (c.passed) { cls = 'late'; ico = '🔒'; title = `ההזמנות ל${day} נסגרו ב-${c.time}`; sub = 'הדוח יצא. הזמנה חדשה תיכנס ליום האספקה הבא.'; }
+  else {
+    const h = Math.floor(c.minutesLeft / 60), m = c.minutesLeft % 60;
+    const left = h ? `${plural(h, 'שעה', 'שעות')}${m ? ` ו-${plural(m, 'דקה', 'דקות')}` : ''}` : plural(m, 'דקה', 'דקות');
+    title = `נשארו ${left} עד הסגירה`;
+    sub = `ב-${c.time} יוצא הדוח ל${day}.`;
+  }
+  $('clock').className = `card clock ${cls}`;
+  $('clock').innerHTML = `<div class="clock-ico" aria-hidden="true">${ico}</div><div><div class="clock-t">${esc(title)}</div><div class="clock-s">${esc(sub)}</div></div>`;
+
+  const tiles = [
+    `<div class="tile"><div class="tile-n">${num(T.orders)}</div><div class="tile-l">הזמנות למחר</div><div class="tile-s">${plural(T.lines, 'שורה אחת', 'שורות')}</div></div>`,
+    `<div class="tile${T.scheduled && T.scheduledOrdered < T.scheduled && !c.passed ? ' warn' : ''}"><div class="tile-n">${num(T.scheduledOrdered)} <small>מתוך ${num(T.scheduled)}</small></div><div class="tile-l">מתוכננים למחר הזמינו</div><div class="tile-s">לפי ימי האספקה</div></div>`,
+    `<button class="tile${T.pending ? ' warn' : ''}" onclick="setView('customers')"><div class="tile-n">${num(T.pending)}</div><div class="tile-l">ממתינים לאישור</div><div class="tile-s">${T.pending ? 'לחצו לאישור' : 'אין ממתינים'}</div></button>`,
+    `<button class="tile${T.unmatched ? ' bad' : ''}" onclick="${T.unmatched ? "$('um-sec').scrollIntoView({behavior:'smooth'})" : ''}"><div class="tile-n">${num(T.unmatched)}</div><div class="tile-l">פריטים שלא זוהו</div><div class="tile-s">${T.unmatched ? 'כדאי לבדוק עם הלקוח' : 'הכל זוהה'}</div></button>`,
+  ];
+  $('tiles').innerHTML = tiles.join('');
+  $('pdf-btn').innerHTML = `${WA_ICON}שלחו לי את רשימת הליקוט לוואטסאפ`;
+  $('v-customers-n').textContent = T.pending ? num(T.pending) : '';
+
+  const no = T.notOrdered || [];
+  $('no-title').textContent = no.length ? `עוד לא הזמינו למחר · ${num(no.length)}` : 'עוד לא הזמינו למחר';
+  $('not-ordered').innerHTML = no.length ? no.map((r) => `<div class="row">
+      <button class="who who-btn" onclick="openCustomerCard('${esc(r.customer_id)}')"><div class="who-name">${esc(r.name || localPhone(r.phone))}</div>
+      <div class="who-meta"><span>ימים: ${esc(daysText(r.delivery_days))}</span><span>${r.last_order_date ? `הזמנה אחרונה ${shortDate(r.last_order_date)}` : 'עוד לא הזמין'}</span></div></button>
+      ${contactActs(r.phone, r.wa)}</div>`).join('')
+    : `<div class="empty">${T.scheduled ? 'כל הלקוחות שמתוכננים למחר כבר הזמינו 👏' : 'אין לקוחות שמתוכננים למחר. את ימי האספקה קובעים בכרטיס הלקוח.'}</div>`;
+
+  const um = T.unmatchedItems || [];
+  $('um-sec').classList.toggle('hidden', !um.length);
+  $('unmatched').innerHTML = um.map((u) => `<div class="row"><button class="who who-btn" onclick="openOrderCard('${esc(u.session_id)}')">
+      <div class="um-text">“${esc(u.text)}”</div><div class="who-meta"><span>${esc(u.name || 'לקוח')}</span>${u.detected_at ? `<span>${shortDate(u.detected_at)} ${hhmm(u.detected_at)}</span>` : ''}</div></button>
+      <span class="act note">להזמנה ›</span></div>`).join('');
+}
+let pdfBusy = false;
+async function sendPdf() {
+  if (pdfBusy) return;
+  pdfBusy = true; $('pdf-btn').disabled = true;
+  try { await api('POST', '/portal/send-pdf', {}); toast('רשימת הליקוט נשלחה אליך בוואטסאפ ✓'); }
+  catch (err) { if (!err.handled) toast(errorText(err), { err:true, ms:7000 }); }
+  finally { pdfBusy = false; $('pdf-btn').disabled = false; }
+}
+
+// ══════════════════ ORDER CARD ══════════════════
+async function openOrderCard(id) {
+  openSheet(`<div class="sheet-title">פרטי ההזמנה</div>${loadingHtml}`);
+  let o;
+  try { o = await api('GET', '/portal/orders/' + encodeURIComponent(id)); }
+  catch (err) { if (!err.handled) { closeSheet(); toast(errorText(err), { err:true }); } return; }
+  const lines = o.lines || [];
+  const um = o.unmatched || [];
+  const when = o.created_at ? `${INPUT_ICON[o.input_type] || ''} התקבלה ${shortDate(o.created_at)} ${hhmm(o.created_at)}${INPUT_TEXT[o.input_type] ? ' ' + INPUT_TEXT[o.input_type] : ''}` : '';
+  const c = o.contact;
+  openSheet(`<div class="sheet-title">${esc(o.name || 'לקוח')}</div>
+    <div class="sheet-sub">אספקה ב${esc(o.delivery_date ? dayLabel(o.delivery_date) : '')}${o.reported ? ' · כבר יצאה לדוח' : ''}<br>${esc(when)}</div>
+    ${c ? `<div class="kv"><span>${esc(c.name || 'איש קשר')}</span><b><bdi>${esc(localPhone(c.phone))}</bdi></b>${contactActs(c.phone, c.wa)}</div>` : ''}
+    <div class="sheet-h">${plural(lines.length, 'שורה אחת', 'שורות')}</div>
+    <div>${lines.map((l) => `<div class="ln${l.matched ? '' : ' um'}"><span class="ln-q">${qtyText(l.quantity)} ${esc(l.unit || '')}</span>
+      <span class="ln-n">${esc(l.name || l.sku || '')}<small>${l.matched ? esc(l.market || '') : 'המוצר לא נמצא בקטלוג'}</small></span></div>`).join('') || '<div class="empty" style="padding:16px">אין שורות</div>'}</div>
+    ${um.length ? `<div class="sheet-h" style="color:var(--danger-ink)">⚠️ לא זוהו (${num(um.length)})</div>
+      <div>${um.map((u) => `<div class="ln um"><span class="ln-q">?</span><span class="ln-n">“${esc(u.text)}”<small>לא נכנס להזמנה. כדאי לברר עם הלקוח.</small></span></div>`).join('')}</div>` : ''}
+    ${o.customer_id ? `<button class="sheet-go ghost" style="margin-top:14px" onclick="openCustomerCard('${esc(o.customer_id)}')">לכרטיס הלקוח</button>` : ''}
+    <button class="sheet-cancel" onclick="closeSheet()">סגירה</button>`);
+}
+
+// ══════════════════ CUSTOMERS ══════════════════
+// Customers in the system (have a business). Pending approvals on top — approved here exactly as
+// the bot's APPROVE_ button does (one shared approvalService). Paused = inactive.
+const CTABS = [
+  { key:'all', label:'כולם', test:(r) => !r.paused },
+  { key:'ordering', label:'מזמינים', test:(r) => !r.paused && r.stage === 'ordering' },
+  { key:'joined', label:'עוד לא הזמינו', test:(r) => !r.paused && r.stage === 'joined' },
+  { key:'paused', label:'מושהים', test:(r) => r.paused },
+];
+async function loadClients() {
+  if (!C) $('cl-list').innerHTML = loadingHtml;
+  try {
+    [C, P] = await Promise.all([api('GET', '/portal/customers'), api('GET', '/portal/customers/pending')]);
+    renderClients();
+  } catch (err) { if (!err.handled) $('cl-list').innerHTML = failHtml('loadClients()'); }
+}
+const typeTitle = (id) => ((C && C.customerTypes) || []).find((t) => t.id === id)?.title || '';
+function clientRows() {
+  const tab = CTABS.find((t) => t.key === S.ctab) || CTABS[0];
+  const q = S.cq.trim().toLowerCase(); const qd = digits(q);
+  return (C.customers || []).filter((r) => r.customer_id && !r.pending && tab.test(r)
+    && (!S.ctype || r.customer_type_id === S.ctype)
+    && (!q || String(r.name || '').toLowerCase().includes(q) || (qd.length >= 3 && (digits(r.phone).includes(qd) || digits(localPhone(r.phone)).includes(qd)))));
+}
+function renderClients() {
+  const pend = (P && P.pending) || [];
+  $('pend-sec').classList.toggle('hidden', !pend.length);
+  $('v-customers-n').textContent = pend.length ? num(pend.length) : '';
+  $('pend-list').innerHTML = pend.map((p) => `<div class="card pend">
+      <div class="pend-t">${esc(p.business_name || p.contact_name || localPhone(p.phone))}</div>
+      <div class="pend-s">${[p.contact_name, localPhone(p.phone), p.address].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="pend-s">ביקש להצטרף ${shortDate(p.created_at)}</div>
+      <div class="sheet-row"><button class="sheet-go" onclick="openApproveSheet('${esc(p.contact_id)}')">אישור</button><button class="sheet-go ghost" onclick="askReject('${esc(p.contact_id)}')">דחייה</button></div>
+    </div>`).join('');
+  const base = (C.customers || []).filter((r) => r.customer_id && !r.pending);
+  $('cl-tabs').innerHTML = CTABS.map((t) => `<button class="tab${S.ctab === t.key ? ' on' : ''}" role="tab" aria-selected="${S.ctab === t.key}" onclick="S.ctab='${t.key}';renderClients()">${t.label}<span class="n">${num(base.filter(t.test).length)}</span></button>`).join('');
+  $('type-btn').classList.toggle('hidden', !C.showTypes);
+  $('type-btn').classList.toggle('on', !!S.ctype);
+  $('type-label').textContent = S.ctype ? typeTitle(S.ctype) : 'סוג';
+  const rows = clientRows();
+  $('cl-list').innerHTML = rows.length ? rows.slice(0, 300).map((r) => {
+    const meta = [];
+    if (r.paused) meta.push('<span class="chip c-lock">מושהה</span>');
+    if (C.showTypes && r.customer_type_id) meta.push(`<span class="chip c-type">${esc(typeTitle(r.customer_type_id))}</span>`);
+    meta.push(`<span>${r.delivery_days.length ? 'ימים: ' + esc(daysText(r.delivery_days)) : 'חסרים ימי אספקה'}</span>`);
+    meta.push(`<span>${r.order_count ? `${plural(r.order_count, 'הזמנה אחת', 'הזמנות')}${r.last_order_date ? ` · אחרונה ${shortDate(r.last_order_date)}` : ''}` : 'עוד לא הזמין'}</span>`);
+    return `<div class="row"><button class="who who-btn" onclick="openCustomerCard('${esc(r.customer_id)}')"><div class="who-name">${esc(r.name || localPhone(r.phone))}</div><div class="who-meta">${meta.join('')}</div></button>${contactActs(r.phone, r.wa)}</div>`;
+  }).join('') : `<div class="empty">${S.ctab === 'paused' ? 'אין לקוחות מושהים.' : S.cq || S.ctype ? 'לא נמצאו לקוחות.' : 'עוד אין לקוחות שהצטרפו. הזמינו אותם ממסך הקליטה.'}</div>`;
+}
+let cqTimer = null;
+$('cq').addEventListener('input', (e) => { clearTimeout(cqTimer); cqTimer = setTimeout(() => { S.cq = e.target.value; renderClients(); }, 150); });
+let TYPE_OPTS = [];
+function openTypeSheet() {
+  TYPE_OPTS = C.customerTypes || [];
+  openSheet(`<div class="sheet-title">סינון לפי סוג לקוח</div>
+    <button class="opt${!S.ctype ? ' sel' : ''}" onclick="pickType(-1)">כל הסוגים</button>
+    ${TYPE_OPTS.map((t, i) => `<button class="opt${S.ctype === t.id ? ' sel' : ''}" onclick="pickType(${i})">${esc(t.title)}</button>`).join('')}
+    <button class="sheet-cancel" onclick="closeSheet()">סגירה</button>`);
+}
+function pickType(i) { S.ctype = i >= 0 ? TYPE_OPTS[i].id : null; closeSheet(); renderClients(); }
+
+// customer card
+async function openCustomerCard(id) {
+  if (!id || id === 'null') return;
+  openSheet(`<div class="sheet-title">כרטיס לקוח</div>${loadingHtml}`);
+  let c;
+  try { c = await api('GET', '/portal/customers/' + encodeURIComponent(id)); }
+  catch (err) { if (!err.handled) { closeSheet(); toast(errorText(err), { err:true }); } return; }
+  const orders = c.orders || [];
+  openSheet(`<div class="sheet-title">${esc(c.name || 'לקוח')}${c.paused ? ' <span class="chip c-lock">מושהה</span>' : ''}</div>
+    ${c.address ? `<div class="sheet-sub">${esc(c.address)}</div>` : ''}
+    <div>
+      ${c.type ? `<div class="kv"><span>סוג לקוח</span><b>${esc(c.type.title)}</b></div>` : ''}
+      <div class="kv"><span>ימי אספקה</span><b>${c.delivery_days.length ? esc(c.delivery_days.map((d) => DAYS[d]).join(', ')) : 'לא נקבעו'}</b>
+        <button class="days-link" onclick="openDaysSheet(['${esc(c.customer_id)}'])">שינוי</button></div>
+      <div class="kv"><span>הזמנות</span><b>${num(c.order_count)}</b></div>
+      ${(c.contacts || []).map((k) => `<div class="kv"><span>${esc(k.name || 'איש קשר')}${k.status === 'inactive' ? ' (מושהה)' : ''}</span><b><bdi>${esc(localPhone(k.phone))}</bdi></b>${contactActs(k.phone, k.wa)}</div>`).join('')}
+    </div>
+    <div class="sheet-h">${orders.length > 1 ? `${num(orders.length)} ההזמנות האחרונות` : orders.length ? 'ההזמנה האחרונה' : 'עוד אין הזמנות'}</div>
+    <div>${orders.map((o) => `<button class="opt" onclick="openOrderCard('${esc(o.id)}')"><span aria-hidden="true">${INPUT_ICON[o.input_type] || '🧾'}</span>${esc(o.delivery_date ? dayLabel(o.delivery_date) : '')}<b>${o.item_count === 1 ? 'פריט אחד' : `${num(o.item_count)} פריטים`}</b></button>`).join('')}</div>
+    ${c.can_pause ? `<button class="sheet-go ghost" style="margin-top:14px" onclick="askPause('${esc(c.customer_id)}', true)">השהיית הלקוח</button>` : ''}
+    ${c.can_resume ? `<button class="sheet-go" style="margin-top:14px" onclick="askPause('${esc(c.customer_id)}', false)">החזרת הלקוח לפעילות</button>` : ''}
+    ${c.paused && !c.can_resume ? '<div class="sheet-sub" style="margin-top:12px">הלקוח הזה הושבת שלא דרך מרכז הניהול (למשל ביקש להסיר אותו). כדי להחזיר אותו, הוא יכול להצטרף מחדש דרך קישור ההצטרפות.</div>' : ''}
+    <button class="sheet-cancel" onclick="closeSheet()">סגירה</button>`);
+}
+function askPause(id, pause) {
+  openSheet(pause
+    ? `<div class="sheet-title">להשהות את הלקוח?</div><div class="sheet-sub">הלקוח לא יוכל להזמין דרך הבוט ולא יקבל תזכורות, עד שתחזירו אותו. אם יכתוב לבוט, יקבל הודעה שהחשבון לא פעיל.</div>
+       <button class="sheet-go danger" onclick="setPaused('${esc(id)}', true)">השהיה</button><button class="sheet-cancel" onclick="openCustomerCard('${esc(id)}')">ביטול</button>`
+    : `<div class="sheet-title">להחזיר את הלקוח לפעילות?</div><div class="sheet-sub">הלקוח יוכל להזמין שוב ויקבל תזכורות כרגיל.</div>
+       <button class="sheet-go" onclick="setPaused('${esc(id)}', false)">החזרה לפעילות</button><button class="sheet-cancel" onclick="openCustomerCard('${esc(id)}')">ביטול</button>`);
+}
+async function setPaused(id, pause) {
+  closeSheet();
+  try {
+    await api('POST', '/portal/customers/status', { customerId: id, action: pause ? 'pause' : 'resume' });
+    toast(pause ? 'הלקוח הושהה' : 'הלקוח חזר לפעילות ✓');
+  } catch (err) { if (!err.handled) toast(err.code === 'not_resumable' ? 'את הלקוח הזה אי אפשר להחזיר מכאן.' : errorText(err), { err:true }); }
+  loadClients(); refresh();
+}
+
+// approve / reject — the same steps the bot asks (days by the org's strategy, type when >1 type)
+let AP = null;   // { p, days:Set, type }
+function openApproveSheet(contactId) {
+  const p = ((P && P.pending) || []).find((x) => x.contact_id === contactId);
+  if (!p) return;
+  AP = { p, days: new Set(p.existing_days || []), type: p.suggested_type_id || null };
+  drawApprove();
+}
+function drawApprove() {
+  const { p } = AP;
+  const types = (P && P.customerTypes) || [];
+  const needDays = p.days_step === 'ask', needType = p.type_step === 'ask';
+  const ready = (!needDays || AP.days.size) && (!needType || AP.type);
+  let days = '';
+  if (needDays) days = `<div class="sheet-h">באילו ימים יוצאת אליו משאית?</div><div class="days">${DAYS.map((d, i) => i === 6 ? '' : `<button class="day" aria-pressed="${AP.days.has(i)}" onclick="AP.days.has(${i})?AP.days.delete(${i}):AP.days.add(${i});drawApprove()">${d}</button>`).join('')}</div>`;
+  else if (p.days_step === 'existing') days = `<div class="kv"><span>ימי אספקה</span><b>${esc((p.existing_days || []).map((d) => DAYS[d]).join(', '))}</b></div>`;
+  else days = '<div class="sheet-sub">ימי האספקה ייקבעו אוטומטית, כמו לכל הלקוחות.</div>';
+  const type = needType ? `<div class="sheet-h">סוג לקוח</div>${types.map((t) => `<button class="opt${AP.type === t.id ? ' sel' : ''}" onclick="AP.type='${esc(t.id)}';drawApprove()">${esc(t.title)}</button>`).join('')}` : '';
+  openSheet(`<div class="sheet-title">אישור ${esc(p.business_name || p.contact_name || '')}</div>
+    <div class="sheet-sub">${[p.contact_name, localPhone(p.phone), p.address].filter(Boolean).map(esc).join(' · ')}<br>אחרי האישור הלקוח מקבל הודעת ברוכים הבאים ויכול להזמין.</div>
+    ${days}${type}
+    <button class="sheet-go" style="margin-top:6px" ${ready ? '' : 'disabled'} onclick="doApprove()">${ready ? 'אישור הלקוח' : needDays && !AP.days.size ? 'בחרו ימי אספקה' : 'בחרו סוג לקוח'}</button>
+    <button class="sheet-cancel" onclick="closeSheet()">ביטול</button>`);
+}
+async function doApprove() {
+  const { p } = AP;
+  const body = { contactId: p.contact_id };
+  if (p.days_step === 'ask') body.days = [...AP.days].sort();
+  if (p.type_step === 'ask') body.customerTypeId = AP.type;
+  closeSheet();
+  try { await api('POST', '/portal/customers/approve', body); toast(`${p.business_name || 'הלקוח'} אושר ✓`); }
+  catch (err) { if (!err.handled) toast(errorText(err), { err:true, ms:6000 }); }
+  loadClients(); refresh();
+}
+function askReject(contactId) {
+  const p = ((P && P.pending) || []).find((x) => x.contact_id === contactId);
+  if (!p) return;
+  openSheet(`<div class="sheet-title">לדחות את ${esc(p.business_name || p.contact_name || 'הלקוח')}?</div>
+    <div class="sheet-sub">הלקוח יקבל הודעה שהבקשה לא אושרה, ולא יוכל להזמין.</div>
+    <button class="sheet-go danger" onclick="doReject('${esc(contactId)}')">דחייה</button><button class="sheet-cancel" onclick="closeSheet()">ביטול</button>`);
+}
+async function doReject(contactId) {
+  closeSheet();
+  try { await api('POST', '/portal/customers/reject', { contactId }); toast('הבקשה נדחתה'); }
+  catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
+  loadClients(); refresh();
+}
+
+// ══════════════════ STATS ══════════════════
+async function loadStats(days) {
+  S.stDays = days;
+  $('sd-7').classList.toggle('on', days === 7); $('sd-30').classList.toggle('on', days === 30);
+  if (!ST || ST.days !== days) $('st-tiles').innerHTML = loadingHtml;
+  try { ST = await api('GET', '/portal/stats?days=' + days); renderStats(); }
+  catch (err) { if (!err.handled) $('st-tiles').innerHTML = failHtml(`loadStats(${days})`); }
+}
+// One series, one hue: rounded tops, 2px gaps, the tallest bar labelled, every bar has a tooltip
+// (title) and the whole chart a text alternative (aria-label).
+function bars(values, labels, everyLabel) {
+  const max = Math.max(1, ...values);
+  const top = values.indexOf(Math.max(...values));
+  const alt = values.map((v, i) => `${labels[i]}: ${v}`).join(', ');
+  return `<div class="chart-bars" role="img" aria-label="${esc(alt)}">${values.map((v, i) =>
+    `<i class="${v ? '' : 'zero'}" style="height:${Math.max(2, Math.round((v / max) * 100))}%;position:relative" title="${esc(labels[i])}: ${num(v)}">${i === top && v ? `<b style="position:absolute;bottom:100%;inset-inline:0;text-align:center;font-size:12px;font-style:normal;color:var(--ink-2)">${num(v)}</b>` : ''}</i>`).join('')}</div>
+    <div class="chart-x">${labels.map((l, i) => `<span>${everyLabel || i % 5 === 0 || i === labels.length - 1 ? esc(l) : ''}</span>`).join('')}</div>`;
+}
+function renderStats() {
+  const s = ST;
+  $('st-tiles').innerHTML = [
+    `<div class="tile"><div class="tile-n">${num(s.orders)}</div><div class="tile-l">הזמנות</div><div class="tile-s">ב-${num(s.days)} הימים האחרונים</div></div>`,
+    `<div class="tile"><div class="tile-n">${num(s.customers)}</div><div class="tile-l">לקוחות הזמינו</div></div>`,
+    `<div class="tile"><div class="tile-n">${num(s.lines)}</div><div class="tile-l">שורות בהזמנות</div></div>`,
+    `<div class="tile${s.unmatchedPct >= 5 ? ' warn' : ''}"><div class="tile-n">${s.unmatchedPct.toLocaleString('he-IL')}%</div><div class="tile-l">פריטים שלא זוהו</div><div class="tile-s">${plural(s.unmatched, 'פריט אחד', 'פריטים')}</div></div>`,
+  ].join('');
+  const bd = s.byDate || [];
+  $('st-chart').innerHTML = bd.length ? bars(bd.map((d) => d.orders), bd.map((d) => s.days === 7 ? DAYS_SHORT[dowOf(d.date)] : shortDate(d.date)), s.days === 7) : '<div class="empty">אין נתונים</div>';
+  $('st-dow').innerHTML = bars((s.byDow || []).slice(0, 6), DAYS_SHORT.slice(0, 6), true);
+
+  const tm = s.tomorrow || {};
+  $('sp-title').textContent = tm.date ? `כמה להעמיס ל${dayLabel(tm.date)}` : 'כמה להעמיס למחר';
+  const groups = tm.groups || [];
+  $('st-products').innerHTML = tm.error ? '<div class="empty">לא הצלחנו לחשב את הכמויות.</div>'
+    : !groups.length ? '<div class="empty">עוד אין הזמנות למחר.</div>'
+    : `<div class="prod-g">${plural(tm.orders, 'הזמנה אחת', 'הזמנות')} · ${plural(tm.customers, 'לקוח אחד', 'לקוחות')}</div>` + groups.map((g) =>
+      `${g.market && groups.length > 1 ? `<div class="prod-g">${esc(g.market)}</div>` : ''}${g.items.map((i) => `<div class="prod"><b>${qtyText(i.quantity)} ${esc(i.unit || '')}</b><span>${esc(i.name || i.sku)}</span></div>`).join('')}`).join('');
+
+  const inc = s.inactive || [];
+  $('st-inactive').innerHTML = inc.length ? inc.map((r) => `<div class="row"><button class="who who-btn" onclick="openCustomerCard('${esc(r.customer_id)}')">
+      <div class="who-name">${esc(r.name || 'לקוח')}</div><div class="who-meta"><span>${num(r.days)} ימים בלי הזמנה</span>${r.last_order_at ? `<span>אחרונה ${shortDate(r.last_order_at)}</span>` : ''}</div></button><span class="act note">לכרטיס ›</span></div>`).join('')
+    : '<div class="empty">כל הלקוחות הקבועים הזמינו בשבועיים האחרונים 👏</div>';
+}
+
+// ══════════════════ SETTINGS ══════════════════
+const EMAIL_STATUS = {
+  verified: ['st-ok', '✓ מאומת'], pending: ['st-wait', 'ממתין לאישור במייל'],
+  failed: ['st-bad', 'האימות נכשל'], none: ['st-bad', 'לא הוגדר'],
+};
+async function loadSettings() {
+  if (!SET) $('set-reports').innerHTML = loadingHtml;
+  try { SET = await api('GET', '/portal/settings'); renderSettings(); }
+  catch (err) { if (!err.handled) $('set-reports').innerHTML = failHtml('loadSettings()'); }
+}
+function sw(on, label, fn) { return `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}: ${on ? 'פעיל' : 'כבוי'}" onclick="${fn}"></button>`; }
+function renderSettings() {
+  const s = SET;
+  const [cls, st] = EMAIL_STATUS[s.emailStatus] || EMAIL_STATUS.none;
+  $('set-reports').innerHTML = `
+    <div class="toggle"><div class="toggle-text"><div class="toggle-title">שעת סגירה להזמנות</div><div class="toggle-sub">אחרי השעה הזו הזמנה עוברת ליום האספקה הבא. לשינוי פנו לצוות השירות.</div></div><span class="set-val">${esc(s.cutoffTime || 'לא נקבעה')}</span></div>
+    <div class="toggle"><div class="toggle-text"><div class="toggle-title">מייל לדוחות</div><div class="toggle-sub"><bdi>${esc(s.email || '—')}</bdi> · <span class="${cls}">${st}</span></div></div><button class="set-btn" onclick="openEmailSheet()">${s.email ? 'שינוי' : 'הוספה'}</button></div>
+    <div class="toggle"><div class="toggle-text"><div class="toggle-title">דוח ליקוט במייל בשעת הסגירה</div><div class="toggle-sub">${s.cutoffReportByEmail ? 'פעיל' : 'כבוי'}${(s.partialReportTimes || []).length ? ` · דוחות ביניים ב-${esc(s.partialReportTimes.join(', '))}` : ''}. לשינוי פנו לצוות השירות.</div></div></div>`;
+  const h = s.reminderHours;
+  $('set-reminders').innerHTML = `
+    <div class="toggle"><div class="toggle-text"><div class="toggle-title">תזכורת לפני הסגירה</div><div class="toggle-sub">ללקוחות שיש להם אספקה מחר ועוד לא הזמינו</div></div>${sw(s.orderReminders, 'תזכורת לפני הסגירה', "setReminder({order_reminders: !SET.orderReminders})")}</div>
+    ${s.orderReminders ? `<div class="toggle"><div class="toggle-text"><div class="toggle-title">כמה זמן לפני הסגירה</div><div class="toggle-sub">${h == null ? 'לפי ברירת המחדל' : ''}</div></div>
+      <button class="set-btn" aria-label="פחות זמן" onclick="stepHours(-0.5)">−</button><span class="set-val" style="min-width:64px;text-align:center">${h == null ? 'רגיל' : `${h.toLocaleString('he-IL')} ש׳`}</span><button class="set-btn" aria-label="יותר זמן" onclick="stepHours(0.5)">+</button></div>` : ''}
+    <div class="toggle"><div class="toggle-text"><div class="toggle-title">תזכורת על הזמנה שלא הסתיימה</div><div class="toggle-sub">ללקוח שהתחיל הזמנה בצ'אט ולא אישר אותה</div></div>${sw(s.abandonedReminders, 'תזכורת על הזמנה שלא הסתיימה', "setReminder({abandoned_reminders: !SET.abandonedReminders})")}</div>`;
+  $('set-coach').innerHTML = `<div class="muted-note hidden" id="muted-note" style="margin-top:12px"><span id="muted-text"></span><button onclick="resumeMessages()">החזר הודעות</button></div><div id="toggles"></div>`;
+  if (D.settings) { D.settings.muted_kinds = s.muted_kinds; D.settings.muted_until = s.muted_until; }
+  renderCoachToggles();
+  const j = s.joinLink || {};
+  const why = { email_not_verified: 'הקישור יופיע אחרי שכתובת המייל לדוחות תאושר.', no_personal_phone: 'חסר מספר הטלפון שלך במערכת. צוות השירות יכול לעזור.', no_bot_number: 'לבוט אין עדיין מספר. צוות השירות יכול לעזור.' };
+  $('set-join').innerHTML = j.url
+    ? `<div class="toggle-sub">לקוח שלוחץ על הקישור פותח צ'אט עם הבוט ומצטרף ישר אליך. אפשר לשים אותו בסטטוס, בקבוצה או בחשבונית.</div>
+       <div class="join">${esc(readableUrl(j.url))}</div>
+       <div class="sheet-row" style="margin-top:0"><button class="sheet-go" onclick="copyJoin()">העתקת הקישור</button>${navigator.share ? '<button class="sheet-go ghost" onclick="shareJoin()">שיתוף</button>' : ''}</div>`
+    : `<div class="toggle-sub">${esc(why[j.reason] || 'הקישור עוד לא זמין.')}</div>`;
+}
+async function setReminder(body) {
+  try { const out = await api('POST', '/portal/settings', body); if (out.settings) Object.assign(SET, out.settings); renderSettings(); toast('נשמר ✓'); }
+  catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
+}
+function stepHours(d) {
+  const r = SET.reminderHoursRange || { min:0.5, max:12 };
+  const cur = SET.reminderHours == null ? 3 : SET.reminderHours;
+  const next = Math.min(r.max, Math.max(r.min, cur + d));
+  if (next !== SET.reminderHours) setReminder({ reminder_hours: next });
+}
+function readableUrl(u) { try { return decodeURIComponent(u); } catch { return u; } }
+async function copyJoin() {
+  const url = SET.joinLink.url;
+  try { await navigator.clipboard.writeText(url); toast('הקישור הועתק ✓'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('הקישור הועתק ✓'); } catch { toast('לא הצלחנו להעתיק. סמנו את הקישור והעתיקו ידנית.', { err:true }); }
+    ta.remove();
+  }
+}
+function shareJoin() { navigator.share({ url: SET.joinLink.url }).catch(() => {}); }
+function openEmailSheet() {
+  openSheet(`<div class="sheet-title">מייל לדוחות</div>
+    <div class="sheet-sub">לכתובת החדשה יישלח מייל אימות. הדוחות יגיעו אליה אחרי שתלחצו על הקישור שבמייל. נשלח לך גם הודעה בוואטסאפ על השינוי.</div>
+    <input class="field" id="em" type="email" inputmode="email" autocomplete="email" dir="ltr" value="${esc(SET.email || '')}" aria-label="כתובת מייל">
+    <button class="sheet-go" onclick="saveEmail()">שמירה</button><button class="sheet-cancel" onclick="closeSheet()">ביטול</button>`);
+  $('em').focus();
+}
+async function saveEmail() {
+  const email = $('em').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('כתובת המייל לא תקינה.', { err:true }); return; }
+  closeSheet();
+  try {
+    const out = await api('POST', '/portal/settings/email', { email });
+    SET.email = out.email; SET.emailStatus = out.emailStatus;
+    if (out.emailStatus !== 'verified') SET.joinLink = { url:null, reason:'email_not_verified' };
+    renderSettings();
+    toast(out.unchanged ? 'זו כבר הכתובת השמורה' : 'נשמר. בדקו את תיבת המייל ואשרו את הכתובת.', { ms:6000 });
   } catch (err) { if (!err.handled) toast(errorText(err), { err:true }); }
 }
 
@@ -1060,11 +1593,126 @@ function demoCounts(list) {
   c.not_invited_tomorrow = list.filter((r) => r.stage === 'not_invited' && r.delivery_days.includes(DEMO_STATE.tomorrowDow)).length;
   return c;
 }
+// Screens of CR 20261213-portal-screens — derived from the same generated customers and orders.
+const DEMO_PRODUCTS = [['מעדניה',[['גבינה לבנה 5%','קרטון'],['מוצרלה פרסקה','ק״ג'],['גבינה צפתית','ק״ג'],['לבנה','יח׳']]],['מדף',[['יוגורט 3%','קרטון'],['שמנת מתוקה','יח׳'],['חלב 3%','ארגז']]]];
+function demoIso(offset) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function demoInit(st) {
+  if (st.screens) return;
+  st.screens = true;
+  st.customers.forEach((r, i) => {
+    if (r.customer_id) r.customer_type_id = ['t1','t2','t3'][i % 3];
+    r.paused = false; r.portal_paused = false;
+  });
+  const gone = st.customers.find((r) => r.stage === 'ordering' && r !== st.customers.find((x) => x.stage === 'ordering'));
+  if (gone) { gone.stage = 'removed'; gone.paused = true; gone.portal_paused = true; }
+  st.types = [{ id:'t1', title:'מכולת' }, { id:'t2', title:'מסעדה' }, { id:'t3', title:'בית קפה' }];
+  st.pendingList = st.customers.filter((r) => r.pending).map((r, i) => ({
+    contact_id: r.contact_id, customer_id: r.customer_id, contact_name: ['רמי','שרה','יוסי'][i % 3], phone: r.phone,
+    business_name: r.name, address: r.city ? `הרצל 12, ${r.city}` : null, created_at: new Date(Date.now() - (i + 1) * 36e5).toISOString(),
+    existing_days: i % 2 ? [0,3] : [], days_step: i % 2 ? 'existing' : 'ask', type_step: 'ask', suggested_type_id: 't1',
+  }));
+  st.settingsRow = { cutoffTime:'20:00', email:'reports@example.com', emailStatus:'verified', cutoffReportByEmail:true, partialReportTimes:['14:00'],
+    abandonedReminders:true, orderReminders:true, reminderHours:null, reminderHoursRange:{ min:0.5, max:12 },
+    joinLink:{ url:'https://wa.me/972559371724?text=' + encodeURIComponent('הצטרפות | מפיץ: 0501234567'), reason:null } };
+  st.lines = {};
+  for (const o of st.ord.orders) {
+    let k = 0;
+    st.lines[o.id] = Array.from({ length: o.item_count }, (_, j) => {
+      const g = DEMO_PRODUCTS[(j + o.item_count) % 2]; const [name, unit] = g[1][(j * 3 + k++) % g[1].length];
+      return { sku: 'S' + (100 + j), name, unit, quantity: 1 + ((j * 5 + o.item_count) % 9), market: g[0], matched: true };
+    });
+  }
+  const um = st.ord.orders.filter((o) => o.movable).slice(0, 2);
+  st.unmatched = um.map((o, i) => ({ session_id: o.id, customer_id: o.customer_id, name: o.name, text: ['קוטג׳ בטעם זיתים','חמאה של הצפון'][i], detected_at: o.created_at }));
+}
+function demoScoped(st) { return st.customers.filter((r) => r.customer_id && r.stage !== 'not_invited' && r.stage !== 'invited'); }
+function demoToday(st) {
+  const date = demoIso(1); const dow = dowOf(date);
+  const day = st.ord.orders.filter((o) => o.delivery_date === date);
+  const scheduled = demoScoped(st).filter((r) => !r.paused && !r.pending && r.delivery_days.includes(dow));
+  const ordered = new Set(day.map((o) => o.customer_id));
+  const now = new Date(); const left = 20 * 60 - (now.getHours() * 60 + now.getMinutes());
+  return {
+    date, dow, closed: dow === 6, cutoff: { time:'20:00', passed: left <= 0, minutesLeft: Math.max(0, left) },
+    orders: day.length, lines: day.reduce((n, o) => n + o.item_count, 0), scheduled: scheduled.length,
+    scheduledOrdered: scheduled.filter((r) => ordered.has(r.customer_id)).length, pending: st.pendingList.length,
+    unmatched: st.unmatched.length, unmatchedItems: st.unmatched,
+    notOrdered: scheduled.filter((r) => !ordered.has(r.customer_id)).map((r) => ({ customer_id: r.customer_id, contact_id: r.contact_id, name: r.name, phone: r.phone, wa: digits(r.phone), delivery_days: r.delivery_days, last_order_date: r.last_order_date })),
+  };
+}
+function demoStats(st, days) {
+  let seed = days; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const byDate = []; const byDow = [0,0,0,0,0,0,0];
+  for (let i = days - 1; i >= 0; i--) { const date = demoIso(-i); const dw = dowOf(date); const n = dw === 6 ? 0 : Math.round(4 + rnd() * 9); byDate.push({ date, orders:n }); byDow[dw] += n; }
+  const orders = byDate.reduce((n, d) => n + d.orders, 0); const lines = orders * 6; const unmatched = Math.round(lines * .03);
+  const tomorrow = demoIso(1); const tm = st.ord.orders.filter((o) => o.delivery_date === tomorrow);
+  const totals = new Map();
+  for (const o of tm) for (const l of st.lines[o.id] || []) { const k = l.market + '|' + l.name; const t = totals.get(k) || { ...l, quantity:0 }; t.quantity += l.quantity; totals.set(k, t); }
+  const groups = DEMO_PRODUCTS.map(([market]) => ({ market, items: [...totals.values()].filter((t) => t.market === market).map((t) => ({ sku:t.sku, name:t.name, unit:t.unit, quantity:t.quantity })) })).filter((g) => g.items.length);
+  const inactive = demoScoped(st).filter((r) => r.stage === 'ordering').slice(2, 5).map((r, i) => ({ customer_id: r.customer_id, name: r.name, last_order_at: new Date(Date.now() - (15 + i * 6) * 864e5).toISOString(), days: 15 + i * 6 }));
+  return { days, from: byDate[0].date, to: demoIso(0), orders, customers: Math.min(orders, demoScoped(st).length), lines, unmatched,
+    unmatchedPct: Math.round(unmatched / (lines + unmatched) * 1000) / 10, byDate, byDow,
+    tomorrow: { date: tomorrow, orders: tm.length, customers: new Set(tm.map((o) => o.customer_id)).size, error:false, groups }, inactive };
+}
+function demoCard(st, id) {
+  const r = st.customers.find((x) => x.customer_id === id); if (!r) return null;
+  const orders = st.ord.orders.filter((o) => o.customer_id === id).map((o) => ({ id:o.id, delivery_date:o.delivery_date, input_type:o.input_type, created_at:o.created_at, item_count:o.item_count }));
+  return { customer_id:id, name:r.name, address: r.city ? `הרצל 12, ${r.city}` : null, type: { id:r.customer_type_id, title: st.types.find((t) => t.id === r.customer_type_id)?.title }, showTypes:true,
+    delivery_days:r.delivery_days, order_count: Math.max(r.order_count, orders.length),
+    contacts:[{ id:r.contact_id, name:'בעל העסק', phone:r.phone, wa:digits(r.phone), status: r.paused ? 'inactive' : 'active', is_primary:true }],
+    orders, paused:r.paused, can_pause:!r.paused, can_resume: r.paused && r.portal_paused };
+}
+function demoScreens(method, path, body, st) {
+  demoInit(st);
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const bad = (code, status = 409) => { throw Object.assign(new Error(code), { status, code }); };
+  let m;
+  if (method === 'GET' && path === '/portal/today') return clone(demoToday(st));
+  if (method === 'GET' && path.startsWith('/portal/stats')) return clone(demoStats(st, Number(new URLSearchParams(path.split('?')[1]).get('days')) || 7));
+  if (method === 'GET' && path === '/portal/settings') return clone({ ...st.settingsRow, muted_kinds: st.settings.muted_kinds, muted_until: st.settings.muted_until, mutable_kinds: st.settings.mutable_kinds });
+  if (method === 'GET' && path === '/portal/customers/pending') return clone({ strategy:'calendar', customerTypes: st.types, pending: st.pendingList, showTypes:true });
+  if (method === 'GET' && path === '/portal/customers') return clone({ model:'per_distributor', showTypes:true, customerTypes: st.types, tomorrowDow: st.tomorrowDow,
+    customers: st.customers.map((r) => ({ ...r, wa: digits(r.phone), can_pause: !!r.customer_id && ['joined','ordering'].includes(r.stage), can_resume: r.paused && r.portal_paused })) });
+  if (method === 'GET' && (m = path.match(/^\/portal\/customers\/([^/]+)$/))) { const c = demoCard(st, m[1]); if (!c) bad('not_found', 404); return clone(c); }
+  if (method === 'GET' && (m = path.match(/^\/portal\/orders\/([^/]+)$/))) {
+    const o = st.ord.orders.find((x) => x.id === m[1]); if (!o) bad('not_found', 404);
+    return clone({ id:o.id, status:'confirmed', delivery_date:o.delivery_date, input_type:o.input_type, created_at:o.created_at, reported:!o.movable, customer_id:o.customer_id, name:o.name,
+      contact:{ name:'בעל העסק', phone: st.customers.find((r) => r.customer_id === o.customer_id)?.phone, wa:'972500000000' },
+      lines: st.lines[o.id] || [], unmatched: st.unmatched.filter((u) => u.session_id === o.id).map((u) => ({ text:u.text, detected_at:u.detected_at })) });
+  }
+  if (method !== 'POST') return undefined;
+  if (path === '/portal/send-pdf') return { sent:true };
+  if (path === '/portal/settings/email') { st.settingsRow.email = body.email; st.settingsRow.emailStatus = 'pending'; st.settingsRow.joinLink = { url:null, reason:'email_not_verified' }; return { email:body.email, emailStatus:'pending', notified:true }; }
+  if (path === '/portal/customers/approve' || path === '/portal/customers/reject') {
+    const i = st.pendingList.findIndex((p) => p.contact_id === body.contactId); if (i < 0) bad('already_handled');
+    const p = st.pendingList[i];
+    if (path.endsWith('approve') && p.days_step === 'ask' && !(body.days || []).length) bad('days_required', 400);
+    st.pendingList.splice(i, 1);
+    const r = st.customers.find((x) => x.contact_id === body.contactId);
+    if (r) { r.pending = false; if (path.endsWith('approve')) { r.stage = 'joined'; if (body.days) r.delivery_days = body.days; if (body.customerTypeId) r.customer_type_id = body.customerTypeId; } else r.stage = 'removed'; }
+    return { status: path.endsWith('approve') ? 'approved' : 'rejected' };
+  }
+  if (path === '/portal/customers/status') {
+    const r = st.customers.find((x) => x.customer_id === body.customerId); if (!r) bad('not_found', 404);
+    if (body.action === 'pause') { r.prevStage = r.stage; r.stage = 'removed'; r.paused = true; r.portal_paused = true; }
+    else { if (!r.portal_paused) bad('not_resumable'); r.stage = r.prevStage || 'ordering'; r.paused = false; r.portal_paused = false; }
+    return { action: body.action, changed:1 };
+  }
+  if (path === '/portal/settings' && ('order_reminders' in body || 'abandoned_reminders' in body || 'reminder_hours' in body)) {
+    if ('order_reminders' in body) st.settingsRow.orderReminders = body.order_reminders;
+    if ('abandoned_reminders' in body) st.settingsRow.abandonedReminders = body.abandoned_reminders;
+    if ('reminder_hours' in body) st.settingsRow.reminderHours = body.reminder_hours;
+    return { settings: clone(st.settingsRow) };
+  }
+  return undefined;
+}
 async function demoApi(method, path, body) {
   await new Promise((r) => setTimeout(r, 350));
   if (!DEMO_STATE) DEMO_STATE = demoData();
   const st = DEMO_STATE;
   if (!st.ord) st.ord = demoOrders(st);
+  const screen = demoScreens(method, path, body, st);
+  if (screen !== undefined) return screen;
   if (method === 'GET' && path.endsWith('/orders')) return JSON.parse(JSON.stringify(st.ord));
   if (method === 'GET') return JSON.parse(JSON.stringify({ ...st, counts: demoCounts(st.customers) }));
   if (path.endsWith('/delivery-date')) {
